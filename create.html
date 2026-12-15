@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./create.css?v=8" />
+  <link rel="stylesheet" href="./create.css?v=9" />
 </head>
 <body>
   <header class="builder-header">
@@ -47,11 +47,13 @@
         <label class="field">
           <span>Ảnh nền (dán link hoặc chọn ảnh từ máy)</span>
           <div class="copy-row">
+            <img class="thumb-preview" id="sBgThumb" alt="" />
             <input type="url" id="sBgImage" placeholder="https://... (để trống dùng nền Aurora)" />
             <label class="btn btn-outline btn-sm" style="white-space: nowrap;">
               Chọn ảnh
               <input type="file" id="sBgFile" accept="image/*" hidden />
             </label>
+            <button type="button" class="btn btn-ghost btn-sm" id="sBgClear" title="Xóa ảnh nền">Xóa</button>
           </div>
         </label>
         <label class="checkbox-field">
@@ -81,11 +83,13 @@
           <label class="field">
             <span>Ảnh đại diện (dán link hoặc chọn ảnh)</span>
             <div class="copy-row">
+              <img class="thumb-preview" id="pAvatarThumb" alt="" />
               <input type="url" id="pAvatar" placeholder="https://..." />
               <label class="btn btn-outline btn-sm" style="white-space: nowrap;">
                 Chọn ảnh
                 <input type="file" id="pAvatarFile" accept="image/*" hidden />
               </label>
+              <button type="button" class="btn btn-ghost btn-sm" id="pAvatarClear" title="Xóa ảnh đại diện">Xóa</button>
             </div>
           </label>
         </div>
@@ -173,7 +177,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=8"></script>
-  <script src="./create.js?v=8"></script>
+  <script src="./config.js?v=9"></script>
+  <script src="./create.js?v=9"></script>
 </body>
 </html>

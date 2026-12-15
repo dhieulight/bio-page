@@ -154,11 +154,23 @@
   const pBio = document.getElementById("pBio");
   const pVerified = document.getElementById("pVerified");
 
+  function updateThumb(imgEl, src) {
+    if (!imgEl) return;
+    if (src) {
+      imgEl.src = src;
+      imgEl.classList.add("has-img");
+    } else {
+      imgEl.removeAttribute("src");
+      imgEl.classList.remove("has-img");
+    }
+  }
+
   function fillTopInputs() {
     const s = state.site || {};
     sBrand.value = s.brand || "";
     sStatus.value = s.status || "";
     sBgImage.value = s.bgImage || "";
+    updateThumb(document.getElementById("sBgThumb"), s.bgImage);
     sParticles.checked = s.particles !== false;
 
     const p = state.profile || {};
@@ -166,6 +178,7 @@
     pHandle.value = p.handle || "";
     pLocation.value = p.location || "";
     pAvatar.value = p.avatar || "";
+    updateThumb(document.getElementById("pAvatarThumb"), p.avatar);
     pBio.value = p.bio || "";
     pVerified.checked = Boolean(p.verified);
   }
@@ -203,25 +216,49 @@
   });
 
   document.getElementById("pAvatarFile").addEventListener("change", (e) => {
-    readAndResizeImage(e.target.files[0], 240, (dataUrl) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    readAndResizeImage(file, 240, (dataUrl) => {
       state.profile = state.profile || {};
       state.profile.avatar = dataUrl;
       pAvatar.value = dataUrl;
+      updateThumb(document.getElementById("pAvatarThumb"), dataUrl);
       setActiveSection("profileCard", "Ảnh đại diện");
       syncOutputs();
-      showToast("Đã tải ảnh đại diện!");
+      showToast("Đã đổi ảnh đại diện!");
     });
   });
 
+  document.getElementById("pAvatarClear").addEventListener("click", () => {
+    state.profile = state.profile || {};
+    state.profile.avatar = "";
+    pAvatar.value = "";
+    updateThumb(document.getElementById("pAvatarThumb"), "");
+    setActiveSection("profileCard", "Ảnh đại diện");
+    syncOutputs();
+  });
+
   document.getElementById("sBgFile").addEventListener("change", (e) => {
-    readAndResizeImage(e.target.files[0], 1280, (dataUrl) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    readAndResizeImage(file, 1280, (dataUrl) => {
       state.site = state.site || {};
       state.site.bgImage = dataUrl;
       sBgImage.value = dataUrl;
+      updateThumb(document.getElementById("sBgThumb"), dataUrl);
       setActiveSection("profileCard", "Ảnh nền");
       syncOutputs();
-      showToast("Đã tải ảnh nền!");
+      showToast("Đã đổi ảnh nền!");
     });
+  });
+
+  document.getElementById("sBgClear").addEventListener("click", () => {
+    state.site = state.site || {};
+    state.site.bgImage = "";
+    sBgImage.value = "";
+    updateThumb(document.getElementById("sBgThumb"), "");
+    setActiveSection("profileCard", "Ảnh nền");
+    syncOutputs();
   });
 
   // Socials Editor (hàng icon dưới Bio)
@@ -385,11 +422,13 @@
           <label class="field">
             <span>Logo / Ảnh riêng cho mục này (dán link hoặc chọn ảnh từ máy)</span>
             <div class="copy-row">
+              <img class="thumb-preview" data-thumb="image" alt="" />
               <input type="url" data-k="image" placeholder="https://... (để trống sẽ dùng Icon ở trên)" />
               <label class="btn btn-outline btn-sm" style="white-space: nowrap;">
                 Chọn ảnh
                 <input type="file" data-file="image" accept="image/*" hidden />
               </label>
+              <button type="button" class="btn btn-ghost btn-sm" data-clear="image" title="Xóa logo">Xóa</button>
             </div>
           </label>
           <label class="field">
@@ -432,14 +471,28 @@
           });
         });
 
+        const thumbEl = card.querySelector(`[data-thumb="image"]`);
+        updateThumb(thumbEl, item.image);
+
         card.querySelector(`[data-file="image"]`).addEventListener("change", (e) => {
-          readAndResizeImage(e.target.files[0], 160, (dataUrl) => {
+          const file = e.target.files[0];
+          e.target.value = "";
+          readAndResizeImage(file, 160, (dataUrl) => {
             state.categories[catIdx].items[itemIdx].image = dataUrl;
             card.querySelector(`[data-k="image"]`).value = dataUrl;
+            updateThumb(thumbEl, dataUrl);
             setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`);
             syncOutputs();
             showToast("Đã gắn logo!");
           });
+        });
+
+        card.querySelector(`[data-clear="image"]`).addEventListener("click", () => {
+          state.categories[catIdx].items[itemIdx].image = "";
+          card.querySelector(`[data-k="image"]`).value = "";
+          updateThumb(thumbEl, "");
+          setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`);
+          syncOutputs();
         });
 
         itemsList.appendChild(card);

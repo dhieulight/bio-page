@@ -353,7 +353,23 @@ select:focus {
 
 .copy-row {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.thumb-preview {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--input-border);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+  display: none;
+}
+
+.thumb-preview.has-img {
+  display: block;
 }
 
 .export-panel h2 {
