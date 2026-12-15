@@ -178,6 +178,73 @@
     syncOutputs();
   });
 
+  // Socials Editor (hàng icon dưới Bio)
+  function renderSocialsEditor() {
+    const container = document.getElementById("socialsEditor");
+    container.innerHTML = "";
+    state.socials = state.socials || [];
+
+    state.socials.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "item-card";
+      const opts = ICON_OPTIONS.map(
+        ([v, l]) => `<option value="${v}">${l}</option>`
+      ).join("");
+
+      row.innerHTML = `
+        <div class="item-card-top">
+          <span class="item-card-title">Icon #${idx + 1}</span>
+          <button type="button" class="btn btn-danger">Xóa</button>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Nền tảng</span>
+            <select data-k="platform">${opts}</select>
+          </label>
+          <label class="field">
+            <span>Đường dẫn (URL)</span>
+            <input type="url" data-k="url" placeholder="https://..." />
+          </label>
+        </div>
+      `;
+
+      row.querySelector(".btn-danger").addEventListener("click", () => {
+        state.socials.splice(idx, 1);
+        renderSocialsEditor();
+        setActiveSection("profileCard", "Hàng icon mạng xã hội");
+        syncOutputs();
+      });
+
+      const platEl = row.querySelector(`[data-k="platform"]`);
+      const urlEl = row.querySelector(`[data-k="url"]`);
+      platEl.value = item.platform || "facebook";
+      urlEl.value = item.url || "";
+
+      platEl.addEventListener("focus", () => setActiveSection("profileCard", "Hàng icon mạng xã hội"));
+      urlEl.addEventListener("focus", () => setActiveSection("profileCard", "Hàng icon mạng xã hội"));
+
+      platEl.addEventListener("input", () => {
+        state.socials[idx].platform = platEl.value;
+        state.socials[idx].label = platEl.options[platEl.selectedIndex]?.text || platEl.value;
+        syncOutputs();
+      });
+      urlEl.addEventListener("input", () => {
+        state.socials[idx].url = urlEl.value;
+        syncOutputs();
+      });
+
+      container.appendChild(row);
+    });
+  }
+
+  document.getElementById("addSocialBtn").addEventListener("click", () => {
+    state.socials = state.socials || [];
+    state.socials.push({ platform: "facebook", label: "Facebook", url: "https://" });
+    renderSocialsEditor();
+    setActiveSection("profileCard", "Hàng icon mạng xã hội");
+    syncOutputs();
+  });
+
   // Categories Editor
   function renderCategoriesEditor() {
     const container = document.getElementById("categoriesEditor");
@@ -424,6 +491,7 @@
     state = cloneDefault();
     localStorage.removeItem(STORAGE_KEY);
     fillTopInputs();
+    renderSocialsEditor();
     renderCategoriesEditor();
     markSaved(false);
     pushPreview();
@@ -431,6 +499,7 @@
   });
 
   fillTopInputs();
+  renderSocialsEditor();
   renderCategoriesEditor();
   markSaved(false);
 })();
