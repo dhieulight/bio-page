@@ -4,6 +4,11 @@
   const GH_REPO_KEY = "bio_gh_repo";
 
   const ICON_OPTIONS = [
+    ["website", "Website / Chung"],
+    ["download", "Tải xuống"],
+    ["file", "Tài liệu / File"],
+    ["star", "Nổi bật / VIP"],
+    ["game", "Game / App"],
     ["facebook", "Facebook"],
     ["tiktok", "TikTok"],
     ["instagram", "Instagram"],
@@ -12,7 +17,6 @@
     ["zalo", "Zalo"],
     ["discord", "Discord"],
     ["shop", "Shop / Cửa hàng"],
-    ["website", "Website"],
     ["mail", "Email"],
   ];
 
@@ -324,7 +328,7 @@
               </select>
             </label>
             <label class="field">
-              <span>Icon (nếu là Liên kết)</span>
+              <span>Icon mặc định (khi không dùng ảnh)</span>
               <select data-k="icon">${iconOpts}</select>
             </label>
             <label class="field">
@@ -336,6 +340,10 @@
               <input type="text" data-k="badge" placeholder="VD: ZIP • 15 MB hoặc MỚI" />
             </label>
           </div>
+          <label class="field">
+            <span>Link ảnh / Logo riêng cho mục này (tùy chọn)</span>
+            <input type="url" data-k="image" placeholder="https://... (để trống sẽ dùng Icon ở trên)" />
+          </label>
           <label class="field">
             <span>Mô tả ngắn</span>
             <input type="text" data-k="subtitle" placeholder="VD: Nhấn để mở liên kết" />
@@ -366,7 +374,7 @@
           syncOutputs();
         });
 
-        ["type", "icon", "title", "badge", "subtitle", "url"].forEach((k) => {
+        ["type", "icon", "title", "badge", "image", "subtitle", "url"].forEach((k) => {
           const el = card.querySelector(`[data-k="${k}"]`);
           el.value = item[k] || (k === "type" ? "file" : k === "icon" ? "website" : "");
           el.addEventListener("focus", () => setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`));
