@@ -228,12 +228,37 @@ select:focus {
 .cat-box-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
 .cat-box-head input {
+  flex: 1;
+  min-width: 160px;
   font-weight: 700;
+}
+
+.panel.is-collapsed > :not(.panel-header),
+.cat-box.is-collapsed > :not(.cat-box-head),
+.item-card.is-collapsed > :not(.item-card-top) {
+  display: none !important;
+}
+
+.panel.is-collapsed .panel-header,
+.cat-box.is-collapsed .cat-box-head,
+.item-card.is-collapsed .item-card-top {
+  margin-bottom: 0;
+}
+
+.item-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #c7d2fe;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
 }
 
 .cat-items-list {

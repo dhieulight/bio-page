@@ -139,7 +139,57 @@
   document.getElementById("saveNowBtn").addEventListener("click", () => {
     markSaved(true);
     pushPreview();
+    collapseAll();
   });
+
+  function setPanelCollapsed(panel, collapsed) {
+    if (!panel) return;
+    panel.classList.toggle("is-collapsed", collapsed);
+    const btn = panel.querySelector(".panel-toggle-btn");
+    if (btn) btn.textContent = collapsed ? "Mở" : "Thu gọn";
+  }
+
+  document.querySelectorAll(".panel-toggle-btn").forEach((btn) => {
+    const panel = btn.closest(".panel");
+    btn.addEventListener("click", () => {
+      setPanelCollapsed(panel, !panel.classList.contains("is-collapsed"));
+    });
+  });
+
+  function collapseAll() {
+    ["panelSite", "panelProfile", "panelSocials"].forEach((id) => {
+      setPanelCollapsed(document.getElementById(id), true);
+    });
+    document.querySelectorAll("#categoriesEditor .item-card").forEach((c) => {
+      c.classList.add("is-collapsed");
+      const b = c.querySelector(".item-toggle-btn");
+      if (b) b.textContent = "Sửa";
+    });
+    document.querySelectorAll("#categoriesEditor .cat-box").forEach((c) => {
+      c.classList.add("is-collapsed");
+      const b = c.querySelector(".cat-toggle-btn");
+      if (b) b.textContent = "Mở";
+    });
+  }
+
+  function expandAll() {
+    ["panelSite", "panelProfile", "panelSocials"].forEach((id) => {
+      setPanelCollapsed(document.getElementById(id), false);
+    });
+    document.querySelectorAll("#categoriesEditor .cat-box").forEach((c) => {
+      c.classList.remove("is-collapsed");
+      const b = c.querySelector(".cat-toggle-btn");
+      if (b) b.textContent = "Thu gọn";
+    });
+    document.querySelectorAll("#categoriesEditor .item-card").forEach((c) => {
+      c.classList.remove("is-collapsed");
+      const b = c.querySelector(".item-toggle-btn");
+      if (b) b.textContent = "Thu gọn";
+    });
+  }
+
+  document.getElementById("collapseAllBtn").addEventListener("click", collapseAll);
+  document.getElementById("expandAllBtn").addEventListener("click", expandAll);
 
   // Site & Profile inputs
   const sBrand = document.getElementById("sBrand");
@@ -321,6 +371,7 @@
   }
 
   document.getElementById("addSocialBtn").addEventListener("click", () => {
+    setPanelCollapsed(document.getElementById("panelSocials"), false);
     state.socials = state.socials || [];
     state.socials.push({ platform: "facebook", label: "Facebook", url: "https://" });
     renderSocialsEditor();
@@ -328,7 +379,10 @@
     syncOutputs();
   });
 
-  // Categories Editor
+  // Categories Editor (hỗ trợ Thu gọn / Mở từng nhóm & từng mục)
+  let openCatIdx = 0;
+  let openItemKey = null; // vd: "0-2"
+
   function renderCategoriesEditor() {
     const container = document.getElementById("categoriesEditor");
     container.innerHTML = "";
@@ -337,15 +391,18 @@
     state.categories.forEach((cat, catIdx) => {
       const focusId = `category-${catIdx + 1}`;
       const getCatLabel = () => `Danh mục #${catIdx + 1}${cat.title ? ` (${cat.title})` : ""}`;
+      const isCatOpen = openCatIdx === catIdx;
 
       const box = document.createElement("div");
-      box.className = "cat-box";
+      box.className = "cat-box" + (isCatOpen ? "" : " is-collapsed");
 
       const head = document.createElement("div");
       head.className = "cat-box-head";
       head.innerHTML = `
         <input type="text" placeholder="Tên danh mục (VD: File Tải Về)" />
         <div class="action-group">
+          <button type="button" class="btn btn-primary btn-sm cat-add-top">+ Thêm mục</button>
+          <button type="button" class="btn btn-ghost btn-sm cat-toggle-btn">${isCatOpen ? "Thu gọn" : "Mở"}</button>
           <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${catIdx === 0 ? "disabled" : ""}>Lên ↑</button>
           <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${catIdx === state.categories.length - 1 ? "disabled" : ""}>Xuống ↓</button>
           <button type="button" class="btn btn-danger">Xóa nhóm</button>
@@ -359,6 +416,32 @@
         editingBadgeEl.textContent = `Đang chỉnh: ${getCatLabel()}`;
         syncOutputs();
       });
+
+      head.querySelector(".cat-toggle-btn").addEventListener("click", (e) => {
+        const collapsed = box.classList.toggle("is-collapsed");
+        e.currentTarget.textContent = collapsed ? "Mở" : "Thu gọn";
+        openCatIdx = collapsed ? -1 : catIdx;
+      });
+
+      head.querySelector(".cat-add-top").addEventListener("click", () => {
+        state.categories[catIdx].items = state.categories[catIdx].items || [];
+        state.categories[catIdx].items.push({
+          type: "link",
+          icon: "website",
+          title: "Mục mới",
+          badge: "",
+          subtitle: "Nhấn để mở",
+          url: "https://",
+        });
+        openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
+        openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
+        renderCategoriesEditor();
+        setActiveSection(focusId, getCatLabel());
+        syncOutputs();
+      });
+
       head.querySelectorAll(".btn-move").forEach((mvBtn) => {
         mvBtn.addEventListener("click", () => {
           const dir = Number(mvBtn.dataset.dir);
@@ -366,13 +449,19 @@
           if (targetIdx < 0 || targetIdx >= state.categories.length) return;
           const [moved] = state.categories.splice(catIdx, 1);
           state.categories.splice(targetIdx, 0, moved);
-          renderCategoriesEditor();
+          openCatIdx = targetIdx;
+          openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
+        renderCategoriesEditor();
           setActiveSection(`category-${targetIdx + 1}`, `Danh mục #${targetIdx + 1}`);
           syncOutputs();
         });
       });
       head.querySelector(".btn-danger").addEventListener("click", () => {
         state.categories.splice(catIdx, 1);
+        openCatIdx = Math.max(0, catIdx - 1);
+        openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
         renderCategoriesEditor();
         syncOutputs();
       });
@@ -383,16 +472,19 @@
       cat.items = cat.items || [];
 
       cat.items.forEach((item, itemIdx) => {
+        const itemKey = `${catIdx}-${itemIdx}`;
+        const isItemOpen = openItemKey === itemKey;
         const card = document.createElement("div");
-        card.className = "item-card";
+        card.className = "item-card" + (isItemOpen ? "" : " is-collapsed");
         const iconOpts = ICON_OPTIONS.map(
           ([v, l]) => `<option value="${v}">${l}</option>`
         ).join("");
 
         card.innerHTML = `
           <div class="item-card-top">
-            <span class="item-card-title">Mục #${itemIdx + 1}</span>
+            <span class="item-card-title">#${itemIdx + 1} • ${item.title || "Mục mới"}</span>
             <div class="action-group">
+              <button type="button" class="btn btn-outline btn-sm item-toggle-btn">${isItemOpen ? "Thu gọn" : "Sửa"}</button>
               <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${itemIdx === 0 ? "disabled" : ""}>Lên ↑</button>
               <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${itemIdx === cat.items.length - 1 ? "disabled" : ""}>Xuống ↓</button>
               <button type="button" class="btn btn-danger">Xóa</button>
@@ -441,6 +533,13 @@
           </label>
         `;
 
+        card.querySelector(".item-toggle-btn").addEventListener("click", (e) => {
+          const collapsed = card.classList.toggle("is-collapsed");
+          e.currentTarget.textContent = collapsed ? "Sửa" : "Thu gọn";
+          openItemKey = collapsed ? null : itemKey;
+          if (!collapsed) setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`);
+        });
+
         card.querySelectorAll(".btn-move").forEach((mvBtn) => {
           mvBtn.addEventListener("click", () => {
             const dir = Number(mvBtn.dataset.dir);
@@ -448,7 +547,9 @@
             if (targetIdx < 0 || targetIdx >= cat.items.length) return;
             const [moved] = state.categories[catIdx].items.splice(itemIdx, 1);
             state.categories[catIdx].items.splice(targetIdx, 0, moved);
-            renderCategoriesEditor();
+            openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
+        renderCategoriesEditor();
             setActiveSection(focusId, getCatLabel());
             syncOutputs();
           });
@@ -456,7 +557,9 @@
 
         card.querySelector(".btn-danger").addEventListener("click", () => {
           state.categories[catIdx].items.splice(itemIdx, 1);
-          renderCategoriesEditor();
+          openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
+        renderCategoriesEditor();
           setActiveSection(focusId, getCatLabel());
           syncOutputs();
         });
@@ -467,6 +570,9 @@
           el.addEventListener("focus", () => setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`));
           el.addEventListener("input", () => {
             state.categories[catIdx].items[itemIdx][k] = el.value;
+            if (k === "title") {
+              card.querySelector(".item-card-title").textContent = `#${itemIdx + 1} • ${el.value || "Mục mới"}`;
+            }
             syncOutputs();
           });
         });
@@ -513,6 +619,8 @@
           subtitle: "Nhấn để mở",
           url: "https://",
         });
+        openCatIdx = catIdx;
+        openItemKey = `${catIdx}-${state.categories[catIdx].items.length - 1}`;
         renderCategoriesEditor();
         setActiveSection(focusId, getCatLabel());
         syncOutputs();
@@ -538,9 +646,13 @@
         },
       ],
     });
+    openCatIdx = state.categories.length - 1;
+    openItemKey = `${openCatIdx}-0`;
     renderCategoriesEditor();
     setActiveSection(`category-${state.categories.length}`, "Danh mục mới");
     syncOutputs();
+    const lastBox = document.querySelector("#categoriesEditor .cat-box:last-child");
+    if (lastBox) lastBox.scrollIntoView({ behavior: "smooth", block: "center" });
   });
 
   function generateConfigJs() {

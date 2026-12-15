@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./create.css?v=9" />
+  <link rel="stylesheet" href="./create.css?v=10" />
 </head>
 <body>
   <!-- Màn hình khóa mã PIN -->
@@ -55,8 +55,10 @@
     </div>
     <div class="header-actions">
       <span class="save-status" id="saveStatus">Đã lưu</span>
-      <button type="button" class="btn btn-primary" id="saveNowBtn">Lưu thay đổi</button>
-      <button type="button" class="btn btn-ghost" id="resetBtn">Khôi phục mặc định</button>
+      <button type="button" class="btn btn-primary" id="saveNowBtn">Lưu &amp; Thu gọn</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="collapseAllBtn">Thu gọn hết</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="expandAllBtn">Mở hết</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="resetBtn">Khôi phục mặc định</button>
       <a class="btn btn-outline" id="openPublicBtn" href="./index.html" target="_blank" rel="noopener noreferrer">Xem trang khách</a>
     </div>
   </header>
@@ -65,9 +67,10 @@
     <!-- Cột trái -->
     <section class="editor-column">
       <!-- 1. Cài đặt chung & Giao diện -->
-      <div class="panel">
+      <div class="panel is-collapsed" id="panelSite">
         <div class="panel-header">
           <h2>1. Thương hiệu &amp; Giao diện</h2>
+          <button type="button" class="btn btn-ghost btn-sm panel-toggle-btn">Mở</button>
         </div>
         <div class="grid-2">
           <label class="field">
@@ -98,9 +101,10 @@
       </div>
 
       <!-- 2. Thông tin cá nhân -->
-      <div class="panel">
+      <div class="panel is-collapsed" id="panelProfile">
         <div class="panel-header">
           <h2>2. Thông tin cá nhân</h2>
+          <button type="button" class="btn btn-ghost btn-sm panel-toggle-btn">Mở</button>
         </div>
         <div class="grid-2">
           <label class="field">
@@ -138,14 +142,17 @@
         </label>
       </div>
 
-      <!-- 2.5 Hàng icon mạng xã hội dưới Bio -->
-      <div class="panel">
+      <!-- 3. Hàng icon mạng xã hội dưới Bio -->
+      <div class="panel is-collapsed" id="panelSocials">
         <div class="panel-header">
           <div>
             <h2>3. Hàng icon mạng xã hội (dưới Bio)</h2>
             <p class="panel-sub">Các nút tròn nhỏ (Facebook, TikTok, Telegram, YouTube, Zalo...).</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" id="addSocialBtn">+ Thêm icon</button>
+          <div class="action-group">
+            <button type="button" class="btn btn-primary btn-sm" id="addSocialBtn">+ Thêm icon</button>
+            <button type="button" class="btn btn-ghost btn-sm panel-toggle-btn">Mở</button>
+          </div>
         </div>
         <div class="items-stack" id="socialsEditor"></div>
       </div>
@@ -212,7 +219,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=9"></script>
-  <script src="./create.js?v=9"></script>
+  <script src="./config.js?v=10"></script>
+  <script src="./create.js?v=10"></script>
 </body>
 </html>
