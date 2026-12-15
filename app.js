@@ -1,0 +1,171 @@
+(function () {
+  const config = window.BIO_CONFIG || {};
+  const profile = config.profile || {};
+
+  // Bộ icon SVG gọn nhẹ, không phụ thuộc CDN ngoài
+  const ICONS = {
+    facebook: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z"/></svg>`,
+    tiktok: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z"/></svg>`,
+    instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+    youtube: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`,
+    github: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.22.66-.48v-1.7c-2.73.6-3.3-1.32-3.3-1.32-.44-1.13-1.1-1.43-1.1-1.43-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.58 9.58 0 0 1 12 6.84c.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.57.67.48A10 10 0 0 0 12 2z"/></svg>`,
+    zalo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+    telegram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
+    discord: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.01.06.02.09.01 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>`,
+    threads: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 0-3.2 5.9"/><path d="M12 8.5a3.5 3.5 0 1 0 3.5 3.5v-1.5a2 2 0 1 0 4 0V12"/></svg>`,
+    shop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+    mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+    website: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+  };
+
+  const ARROW_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+
+  function getIcon(name) {
+    return ICONS[(name || "").toLowerCase()] || ICONS.website;
+  }
+
+  function getInitials(name) {
+    if (!name) return "B";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  // Render Profile
+  const name = profile.name || "Trang Bio";
+  document.title = `${name} • Bio`;
+  document.getElementById("profileName").textContent = name;
+  document.getElementById("profileHandle").textContent = profile.handle || "";
+  document.getElementById("profileLocation").textContent = profile.location || "";
+  document.getElementById("profileBio").textContent = profile.bio || "";
+  document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${name}`;
+
+  const metaSep = document.getElementById("metaSep");
+  if (!profile.handle || !profile.location) {
+    metaSep.style.display = "none";
+  }
+
+  const verifiedBadge = document.getElementById("verifiedBadge");
+  if (!profile.verified) {
+    verifiedBadge.style.display = "none";
+  }
+
+  const statusPill = document.getElementById("statusPill");
+  if (profile.status) {
+    document.getElementById("statusText").textContent = profile.status;
+  } else {
+    statusPill.style.display = "none";
+  }
+
+  // Avatar (hỗ trợ ảnh hoặc fallback chữ cái đầu)
+  const avatarBox = document.getElementById("avatarBox");
+  if (profile.avatar) {
+    const img = document.createElement("img");
+    img.src = profile.avatar;
+    img.alt = name;
+    img.onerror = () => {
+      avatarBox.textContent = getInitials(name);
+    };
+    avatarBox.appendChild(img);
+  } else {
+    avatarBox.textContent = getInitials(name);
+  }
+
+  // Render Socials Row
+  const socialsRow = document.getElementById("socialsRow");
+  (config.socials || []).forEach((item) => {
+    if (!item.url) return;
+    const a = document.createElement("a");
+    a.className = "social-pill";
+    a.href = item.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = item.label || item.platform;
+    a.setAttribute("aria-label", item.label || item.platform);
+    a.innerHTML = getIcon(item.platform);
+    socialsRow.appendChild(a);
+  });
+
+  // Render Links List
+  const linksList = document.getElementById("linksList");
+  (config.links || []).forEach((link, idx) => {
+    if (!link.url) return;
+    const a = document.createElement("a");
+    a.className = "link-item" + (link.highlight ? " is-highlight" : "");
+    a.href = link.url;
+    if (!link.url.startsWith("mailto:") && !link.url.startsWith("tel:")) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    a.style.animationDelay = `${0.06 * (idx + 1)}s`;
+
+    const iconWrap = document.createElement("div");
+    iconWrap.className = "link-icon";
+    iconWrap.innerHTML = getIcon(link.icon);
+
+    const content = document.createElement("div");
+    content.className = "link-content";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "link-title";
+    titleEl.textContent = link.title || "Liên kết";
+    content.appendChild(titleEl);
+
+    if (link.subtitle) {
+      const subEl = document.createElement("div");
+      subEl.className = "link-subtitle";
+      subEl.textContent = link.subtitle;
+      content.appendChild(subEl);
+    }
+
+    const arrow = document.createElement("div");
+    arrow.className = "link-arrow";
+    arrow.innerHTML = ARROW_ICON;
+
+    a.appendChild(iconWrap);
+    a.appendChild(content);
+    a.appendChild(arrow);
+    linksList.appendChild(a);
+  });
+
+  // Theme Toggle
+  const html = document.documentElement;
+  const savedTheme = localStorage.getItem("bio-theme");
+  if (savedTheme === "light" || savedTheme === "dark") {
+    html.setAttribute("data-theme", savedTheme);
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    localStorage.setItem("bio-theme", next);
+  });
+
+  // Share / Copy Link
+  const toast = document.getElementById("toast");
+  let toastTimer;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  document.getElementById("shareBtn").addEventListener("click", async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: name, url });
+        return;
+      } catch (_) {
+        // Fallback sang copy clipboard nếu người dùng đóng dialog share
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Đã sao chép liên kết!");
+    } catch (_) {
+      showToast("Không thể sao chép liên kết");
+    }
+  });
+})();

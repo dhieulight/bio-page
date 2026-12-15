@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Trang tổng hợp liên kết cá nhân và mạng xã hội." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Bio Links" />
+  <meta property="og:description" content="Trang tổng hợp liên kết cá nhân và mạng xã hội." />
+  <title>Bio Links</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Hiệu ứng nền Aurora -->
+  <div class="bg-aurora" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <main class="page-wrapper">
+    <article class="bio-card">
+      <!-- Thanh công cụ trên cùng -->
+      <header class="card-topbar">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">Sẵn sàng kết nối</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="shareBtn" type="button" aria-label="Sao chép link trang" title="Sao chép link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện Sáng/Tối" title="Đổi giao diện">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Thông tin cá nhân -->
+      <section class="profile-section">
+        <div class="avatar-ring">
+          <div class="avatar-box" id="avatarBox"></div>
+        </div>
+
+        <div class="profile-name-row">
+          <h1 class="profile-name" id="profileName">Tên Của Bạn</h1>
+          <span class="verified-badge" id="verifiedBadge" title="Đã xác minh" aria-label="Đã xác minh">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2l2.4 2.1 3.1-.3.8 3 2.7 1.6-1 3 1 3-2.7 1.6-.8 3-3.1-.3L12 22l-2.4-2.1-3.1.3-.8-3-2.7-1.6 1-3-1-3 2.7-1.6.8-3 3.1.3L12 2zm-1.1 13.6l5.3-5.3-1.4-1.4-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2z"/>
+            </svg>
+          </span>
+        </div>
+
+        <p class="profile-meta">
+          <span id="profileHandle">@username</span>
+          <span class="meta-sep" id="metaSep">•</span>
+          <span id="profileLocation">Việt Nam</span>
+        </p>
+
+        <p class="profile-bio" id="profileBio"></p>
+
+        <!-- Hàng icon mạng xã hội -->
+        <nav class="socials-row" id="socialsRow" aria-label="Mạng xã hội"></nav>
+      </section>
+
+      <!-- Danh sách link chính -->
+      <section class="links-list" id="linksList" aria-label="Liên kết"></section>
+
+      <!-- Footer -->
+      <footer class="card-footer">
+        <span id="footerText">© 2026</span>
+      </footer>
+    </article>
+  </main>
+
+  <!-- Toast thông báo -->
+  <div class="toast" id="toast" role="status" aria-live="polite">Đã sao chép liên kết!</div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
