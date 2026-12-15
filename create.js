@@ -1,27 +1,33 @@
 (function () {
-  const STORAGE_KEY = "bio_builder_draft_v1";
+  const STORAGE_KEY = "bio_builder_v2";
+  const GH_TOKEN_KEY = "bio_gh_token";
+  const GH_REPO_KEY = "bio_gh_repo";
+
   const ICON_OPTIONS = [
     ["facebook", "Facebook"],
     ["tiktok", "TikTok"],
     ["instagram", "Instagram"],
     ["youtube", "YouTube"],
-    ["zalo", "Zalo"],
     ["telegram", "Telegram"],
+    ["zalo", "Zalo"],
     ["discord", "Discord"],
     ["github", "GitHub"],
-    ["threads", "Threads"],
     ["shop", "Shop / Cửa hàng"],
     ["website", "Website"],
     ["mail", "Email"],
   ];
 
   function cloneDefault() {
-    return JSON.parse(JSON.stringify(window.BIO_CONFIG || {
-      profile: {},
-      socials: [],
-      files: [],
-      links: [],
-    }));
+    const raw = JSON.parse(JSON.stringify(window.BIO_CONFIG || {}));
+    if (!Array.isArray(raw.categories)) {
+      raw.categories = [];
+    }
+    return {
+      site: raw.site || { brand: "MYBIO.STORE", status: "Online", bgImage: "", particles: true },
+      profile: raw.profile || {},
+      socials: raw.socials || [],
+      categories: raw.categories,
+    };
   }
 
   function loadState() {
@@ -35,13 +41,18 @@
   let state = loadState();
   let previewTimer;
 
-  // Encode UTF-8 JSON to URL-safe Base64
-  function encodeDataParam(obj) {
-    const json = JSON.stringify(obj);
-    const bytes = new TextEncoder().encode(json);
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
     let bin = "";
     bytes.forEach((b) => { bin += String.fromCharCode(b); });
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return btoa(bin);
+  }
+
+  function encodeDataParam(obj) {
+    return toBase64Utf8(JSON.stringify(obj))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
   }
 
   function buildShareUrl() {
@@ -54,7 +65,7 @@
     toast.textContent = msg;
     toast.classList.add("show");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+    showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
   function syncOutputs() {
@@ -66,42 +77,59 @@
     clearTimeout(previewTimer);
     previewTimer = setTimeout(() => {
       document.getElementById("previewFrame").src = url;
-    }, 220);
+    }, 240);
   }
 
-  // Bind profile inputs
+  // Site & Profile inputs
+  const sBrand = document.getElementById("sBrand");
+  const sStatus = document.getElementById("sStatus");
+  const sBgImage = document.getElementById("sBgImage");
+  const sParticles = document.getElementById("sParticles");
+
   const pName = document.getElementById("pName");
   const pHandle = document.getElementById("pHandle");
   const pLocation = document.getElementById("pLocation");
-  const pStatus = document.getElementById("pStatus");
   const pAvatar = document.getElementById("pAvatar");
   const pBio = document.getElementById("pBio");
   const pVerified = document.getElementById("pVerified");
 
-  function fillProfileInputs() {
+  function fillTopInputs() {
+    const s = state.site || {};
+    sBrand.value = s.brand || "";
+    sStatus.value = s.status || "";
+    sBgImage.value = s.bgImage || "";
+    sParticles.checked = s.particles !== false;
+
     const p = state.profile || {};
     pName.value = p.name || "";
     pHandle.value = p.handle || "";
     pLocation.value = p.location || "";
-    pStatus.value = p.status || "";
     pAvatar.value = p.avatar || "";
     pBio.value = p.bio || "";
     pVerified.checked = Boolean(p.verified);
   }
 
   [
-    [pName, "name"],
-    [pHandle, "handle"],
-    [pLocation, "location"],
-    [pStatus, "status"],
-    [pAvatar, "avatar"],
-    [pBio, "bio"],
-  ].forEach(([el, key]) => {
+    [sBrand, "site", "brand"],
+    [sStatus, "site", "status"],
+    [sBgImage, "site", "bgImage"],
+    [pName, "profile", "name"],
+    [pHandle, "profile", "handle"],
+    [pLocation, "profile", "location"],
+    [pAvatar, "profile", "avatar"],
+    [pBio, "profile", "bio"],
+  ].forEach(([el, group, key]) => {
     el.addEventListener("input", () => {
-      state.profile = state.profile || {};
-      state.profile[key] = el.value;
+      state[group] = state[group] || {};
+      state[group][key] = el.value;
       syncOutputs();
     });
+  });
+
+  sParticles.addEventListener("change", () => {
+    state.site = state.site || {};
+    state.site.particles = sParticles.checked;
+    syncOutputs();
   });
 
   pVerified.addEventListener("change", () => {
@@ -110,150 +138,206 @@
     syncOutputs();
   });
 
-  // Render Files Editor
-  function renderFilesEditor() {
-    const container = document.getElementById("filesEditor");
+  // Categories Editor
+  function renderCategoriesEditor() {
+    const container = document.getElementById("categoriesEditor");
     container.innerHTML = "";
-    state.files = state.files || [];
+    state.categories = state.categories || [];
 
-    state.files.forEach((file, idx) => {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      card.innerHTML = `
-        <div class="item-card-top">
-          <span class="item-card-title">File #${idx + 1}</span>
-          <button type="button" class="btn btn-danger">Xóa</button>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Tên file</span>
-            <input type="text" data-k="title" placeholder="VD: Bộ preset Lightroom" />
-          </label>
-          <label class="field">
-            <span>Nhãn / Dung lượng</span>
-            <input type="text" data-k="badge" placeholder="VD: ZIP • 25 MB" />
-          </label>
-        </div>
-        <label class="field">
-          <span>Mô tả ngắn</span>
-          <input type="text" data-k="description" placeholder="VD: Phiên bản mới nhất 2026" />
-        </label>
-        <label class="field">
-          <span>Link tải file (Google Drive, MediaFire, GitHub...)</span>
-          <input type="url" data-k="url" placeholder="https://drive.google.com/..." />
-        </label>
+    state.categories.forEach((cat, catIdx) => {
+      const box = document.createElement("div");
+      box.className = "cat-box";
+
+      const head = document.createElement("div");
+      head.className = "cat-box-head";
+      head.innerHTML = `
+        <input type="text" placeholder="Tên danh mục (VD: File Tải Về)" />
+        <button type="button" class="btn btn-danger">Xóa nhóm</button>
       `;
-
-      card.querySelector(".btn-danger").addEventListener("click", () => {
-        state.files.splice(idx, 1);
-        renderFilesEditor();
+      const titleInput = head.querySelector("input");
+      titleInput.value = cat.title || "";
+      titleInput.addEventListener("input", () => {
+        state.categories[catIdx].title = titleInput.value;
         syncOutputs();
       });
+      head.querySelector(".btn-danger").addEventListener("click", () => {
+        state.categories.splice(catIdx, 1);
+        renderCategoriesEditor();
+        syncOutputs();
+      });
+      box.appendChild(head);
 
-      ["title", "badge", "description", "url"].forEach((k) => {
-        const input = card.querySelector(`[data-k="${k}"]`);
-        input.value = file[k] || "";
-        input.addEventListener("input", () => {
-          state.files[idx][k] = input.value;
+      const itemsList = document.createElement("div");
+      itemsList.className = "cat-items-list";
+      cat.items = cat.items || [];
+
+      cat.items.forEach((item, itemIdx) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        const iconOpts = ICON_OPTIONS.map(
+          ([v, l]) => `<option value="${v}">${l}</option>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="item-card-top">
+            <span class="item-card-title">Mục #${itemIdx + 1}</span>
+            <button type="button" class="btn btn-danger">Xóa</button>
+          </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Loại</span>
+              <select data-k="type">
+                <option value="file">File cho khách tải</option>
+                <option value="link">Link liên kết</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Icon (nếu là Link)</span>
+              <select data-k="icon">${iconOpts}</select>
+            </label>
+            <label class="field">
+              <span>Tiêu đề</span>
+              <input type="text" data-k="title" placeholder="VD: Bộ Tài Nguyên VIP" />
+            </label>
+            <label class="field">
+              <span>Nhãn / Dung lượng (tùy chọn)</span>
+              <input type="text" data-k="badge" placeholder="VD: ZIP • 15 MB" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Mô tả ngắn</span>
+            <input type="text" data-k="subtitle" placeholder="VD: Bấm Lấy file để tải về" />
+          </label>
+          <label class="field">
+            <span>Đường dẫn (URL file hoặc link)</span>
+            <input type="url" data-k="url" placeholder="https://..." />
+          </label>
+        `;
+
+        card.querySelector(".btn-danger").addEventListener("click", () => {
+          state.categories[catIdx].items.splice(itemIdx, 1);
+          renderCategoriesEditor();
           syncOutputs();
         });
+
+        ["type", "icon", "title", "badge", "subtitle", "url"].forEach((k) => {
+          const el = card.querySelector(`[data-k="${k}"]`);
+          el.value = item[k] || (k === "type" ? "file" : k === "icon" ? "website" : "");
+          el.addEventListener("input", () => {
+            state.categories[catIdx].items[itemIdx][k] = el.value;
+            syncOutputs();
+          });
+        });
+
+        itemsList.appendChild(card);
       });
 
-      container.appendChild(card);
+      box.appendChild(itemsList);
+
+      const addItemBtn = document.createElement("button");
+      addItemBtn.type = "button";
+      addItemBtn.className = "btn btn-outline btn-sm";
+      addItemBtn.textContent = "+ Thêm File / Link vào nhóm này";
+      addItemBtn.addEventListener("click", () => {
+        state.categories[catIdx].items.push({
+          type: "file",
+          icon: "website",
+          title: "File mới",
+          badge: "ZIP",
+          subtitle: "Nhấn Lấy file để tải xuống",
+          url: "https://",
+        });
+        renderCategoriesEditor();
+        syncOutputs();
+      });
+      box.appendChild(addItemBtn);
+
+      container.appendChild(box);
     });
   }
 
-  // Render Links Editor
-  function renderLinksEditor() {
-    const container = document.getElementById("linksEditor");
-    container.innerHTML = "";
-    state.links = state.links || [];
-
-    state.links.forEach((link, idx) => {
-      const card = document.createElement("div");
-      card.className = "item-card";
-      const opts = ICON_OPTIONS.map(
-        ([val, label]) => `<option value="${val}">${label}</option>`
-      ).join("");
-
-      card.innerHTML = `
-        <div class="item-card-top">
-          <span class="item-card-title">Link #${idx + 1}</span>
-          <button type="button" class="btn btn-danger">Xóa</button>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span>Tiêu đề nút</span>
-            <input type="text" data-k="title" placeholder="VD: Facebook Cá Nhân" />
-          </label>
-          <label class="field">
-            <span>Biểu tượng (Icon)</span>
-            <select data-k="icon">${opts}</select>
-          </label>
-        </div>
-        <label class="field">
-          <span>Mô tả phụ</span>
-          <input type="text" data-k="subtitle" placeholder="VD: Nhắn tin công việc" />
-        </label>
-        <label class="field">
-          <span>Đường dẫn (URL)</span>
-          <input type="url" data-k="url" placeholder="https://..." />
-        </label>
-        <label class="checkbox-field">
-          <input type="checkbox" data-k="highlight" />
-          <span>Làm nổi bật nút này</span>
-        </label>
-      `;
-
-      card.querySelector(".btn-danger").addEventListener("click", () => {
-        state.links.splice(idx, 1);
-        renderLinksEditor();
-        syncOutputs();
-      });
-
-      ["title", "subtitle", "url", "icon"].forEach((k) => {
-        const el = card.querySelector(`[data-k="${k}"]`);
-        el.value = link[k] || (k === "icon" ? "website" : "");
-        el.addEventListener("input", () => {
-          state.links[idx][k] = el.value;
-          syncOutputs();
-        });
-      });
-
-      const hl = card.querySelector(`[data-k="highlight"]`);
-      hl.checked = Boolean(link.highlight);
-      hl.addEventListener("change", () => {
-        state.links[idx].highlight = hl.checked;
-        syncOutputs();
-      });
-
-      container.appendChild(card);
+  document.getElementById("addCatBtn").addEventListener("click", () => {
+    state.categories = state.categories || [];
+    state.categories.push({
+      title: "Danh mục mới",
+      items: [
+        {
+          type: "file",
+          icon: "website",
+          title: "Tài liệu mới",
+          badge: "ZIP",
+          subtitle: "Mô tả ngắn",
+          url: "https://",
+        },
+      ],
     });
-  }
-
-  document.getElementById("addFileBtn").addEventListener("click", () => {
-    state.files = state.files || [];
-    state.files.push({
-      title: "File mới",
-      badge: "ZIP",
-      description: "Nhấn Lấy file để tải xuống",
-      url: "https://",
-    });
-    renderFilesEditor();
+    renderCategoriesEditor();
     syncOutputs();
   });
 
-  document.getElementById("addLinkBtn").addEventListener("click", () => {
-    state.links = state.links || [];
-    state.links.push({
-      title: "Liên kết mới",
-      subtitle: "",
-      icon: "website",
-      url: "https://",
-      highlight: false,
-    });
-    renderLinksEditor();
-    syncOutputs();
+  function generateConfigJs() {
+    return `window.BIO_CONFIG = ${JSON.stringify(state, null, 2)};\n`;
+  }
+
+  // GitHub direct publish
+  const ghRepoInput = document.getElementById("ghRepo");
+  const ghTokenInput = document.getElementById("ghToken");
+  ghRepoInput.value = localStorage.getItem(GH_REPO_KEY) || "dhieulight/bio-page";
+  ghTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
+
+  ghRepoInput.addEventListener("input", () => localStorage.setItem(GH_REPO_KEY, ghRepoInput.value.trim()));
+  ghTokenInput.addEventListener("input", () => localStorage.setItem(GH_TOKEN_KEY, ghTokenInput.value.trim()));
+
+  document.getElementById("publishGhBtn").addEventListener("click", async () => {
+    const repo = ghRepoInput.value.trim();
+    const token = ghTokenInput.value.trim();
+    if (!repo || !token) {
+      showToast("Vui lòng nhập GitHub Repo và GitHub Token!");
+      return;
+    }
+
+    const btn = document.getElementById("publishGhBtn");
+    btn.disabled = true;
+    btn.textContent = "Đang cập nhật lên GitHub...";
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/config.js`;
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+      };
+
+      const getRes = await fetch(apiUrl, { headers });
+      let sha;
+      if (getRes.ok) {
+        const meta = await getRes.json();
+        sha = meta.sha;
+      }
+
+      const body = {
+        message: "Update bio config from admin builder",
+        content: toBase64Utf8(generateConfigJs()),
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${putRes.status}`);
+      }
+
+      showToast("Đã đăng lên GitHub! Chờ ~30s trang chủ sẽ cập nhật.");
+    } catch (e) {
+      showToast(`Lỗi: ${e.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Lưu & Cập nhật thẳng lên Web (GitHub)";
+    }
   });
 
   document.getElementById("copyShareUrlBtn").addEventListener("click", async () => {
@@ -261,13 +345,9 @@
       await navigator.clipboard.writeText(document.getElementById("shareUrlInput").value);
       showToast("Đã sao chép link Bio!");
     } catch (_) {
-      showToast("Không thể sao chép tự động, hãy copy thủ công.");
+      showToast("Không thể sao chép tự động.");
     }
   });
-
-  function generateConfigJs() {
-    return `window.BIO_CONFIG = ${JSON.stringify(state, null, 2)};\n`;
-  }
 
   document.getElementById("downloadConfigBtn").addEventListener("click", () => {
     const blob = new Blob([generateConfigJs()], { type: "application/javascript;charset=utf-8" });
@@ -282,7 +362,7 @@
   document.getElementById("copyConfigBtn").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(generateConfigJs());
-      showToast("Đã copy nội dung config.js!");
+      showToast("Đã copy code config.js!");
     } catch (_) {
       showToast("Không thể copy tự động.");
     }
@@ -291,16 +371,13 @@
   document.getElementById("resetBtn").addEventListener("click", () => {
     state = cloneDefault();
     localStorage.removeItem(STORAGE_KEY);
-    fillProfileInputs();
-    renderFilesEditor();
-    renderLinksEditor();
+    fillTopInputs();
+    renderCategoriesEditor();
     syncOutputs();
     showToast("Đã khôi phục về mặc định!");
   });
 
-  // Init
-  fillProfileInputs();
-  renderFilesEditor();
-  renderLinksEditor();
+  fillTopInputs();
+  renderCategoriesEditor();
   syncOutputs();
 })();

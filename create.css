@@ -201,6 +201,39 @@ select:focus {
   color: #c7d2fe;
 }
 
+.cat-box {
+  background: rgba(99, 102, 241, 0.06);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.cat-box-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.cat-box-head input {
+  font-weight: 700;
+}
+
+.cat-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.publish-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  margin-bottom: 14px;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

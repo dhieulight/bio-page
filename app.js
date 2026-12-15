@@ -7,14 +7,14 @@
       const base64 = raw.replace(/-/g, "+").replace(/_/g, "/");
       const bin = atob(base64);
       const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      const json = new TextDecoder().decode(bytes);
-      return JSON.parse(json);
+      return JSON.parse(new TextDecoder().decode(bytes));
     } catch (_) {
       return null;
     }
   }
 
   const config = decodeDataParam() || window.BIO_CONFIG || {};
+  const site = config.site || {};
   const profile = config.profile || {};
 
   const ICONS = {
@@ -26,15 +26,15 @@
     zalo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
     telegram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>`,
     discord: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09-.01-.02-.04-.03-.07-.03-1.5.26-2.93.71-4.27 1.33-.01 0-.02.01-.03.02-2.72 4.07-3.47 8.03-3.1 11.95 0 .02.01.04.03.05 1.8 1.32 3.53 2.12 5.24 2.65.03.01.06 0 .07-.02.4-.55.76-1.13 1.07-1.74.02-.04 0-.08-.04-.09-.57-.22-1.11-.48-1.64-.78-.04-.02-.04-.08-.01-.11.11-.08.22-.17.33-.25.02-.02.05-.02.07-.01 3.44 1.57 7.15 1.57 10.55 0 .02-.01.05-.01.07.01.11.09.22.17.33.26.04.03.04.09-.01.11-.52.31-1.07.56-1.64.78-.04.01-.05.06-.04.09.32.61.68 1.19 1.07 1.74.03.01.06.02.09.01 1.72-.53 3.45-1.33 5.25-2.65.02-.01.03-.03.03-.05.44-4.53-.73-8.46-3.1-11.95-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12 0 1.17-.83 2.12-1.89 2.12z"/></svg>`,
-    threads: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 0-3.2 5.9"/><path d="M12 8.5a3.5 3.5 0 1 0 3.5 3.5v-1.5a2 2 0 1 0 4 0V12"/></svg>`,
     shop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
     mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
     website: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+    file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`,
   };
 
-  const ARROW_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
-  const FILE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`;
   const DOWNLOAD_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+  const ARROW_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+  const FOLDER_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>`;
 
   function getIcon(name) {
     return ICONS[(name || "").toLowerCase()] || ICONS.website;
@@ -47,30 +47,48 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
-  // Render Profile
+  // Site & Background
+  const brand = site.brand || profile.name || "MYBIO.STORE";
+  document.getElementById("brandTitle").textContent = brand;
+  if (site.status) {
+    document.getElementById("statusText").textContent = site.status;
+  } else {
+    document.getElementById("statusPill").style.display = "none";
+  }
+
+  if (site.bgImage) {
+    const bgLayer = document.getElementById("bgImageLayer");
+    bgLayer.style.backgroundImage = `url("${site.bgImage}")`;
+    bgLayer.classList.add("has-bg");
+  }
+
+  if (site.particles !== false) {
+    const layer = document.getElementById("particlesLayer");
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement("span");
+      p.className = "particle";
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.animationDuration = `${6 + Math.random() * 8}s`;
+      p.style.animationDelay = `${Math.random() * 6}s`;
+      p.style.opacity = `${0.2 + Math.random() * 0.45}`;
+      layer.appendChild(p);
+    }
+  }
+
+  // Profile
   const name = profile.name || "Trang Bio";
-  document.title = `${name} • Bio`;
+  document.title = `${name} • ${brand}`;
   document.getElementById("profileName").textContent = name;
   document.getElementById("profileHandle").textContent = profile.handle || "";
   document.getElementById("profileLocation").textContent = profile.location || "";
   document.getElementById("profileBio").textContent = profile.bio || "";
-  document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${name}`;
+  document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${brand}`;
 
-  const metaSep = document.getElementById("metaSep");
   if (!profile.handle || !profile.location) {
-    metaSep.style.display = "none";
+    document.getElementById("metaSep").style.display = "none";
   }
-
-  const verifiedBadge = document.getElementById("verifiedBadge");
   if (!profile.verified) {
-    verifiedBadge.style.display = "none";
-  }
-
-  const statusPill = document.getElementById("statusPill");
-  if (profile.status) {
-    document.getElementById("statusText").textContent = profile.status;
-  } else {
-    statusPill.style.display = "none";
+    document.getElementById("verifiedBadge").style.display = "none";
   }
 
   const avatarBox = document.getElementById("avatarBox");
@@ -78,15 +96,13 @@
     const img = document.createElement("img");
     img.src = profile.avatar;
     img.alt = name;
-    img.onerror = () => {
-      avatarBox.textContent = getInitials(name);
-    };
+    img.onerror = () => { avatarBox.textContent = getInitials(name); };
     avatarBox.appendChild(img);
   } else {
     avatarBox.textContent = getInitials(name);
   }
 
-  // Render Socials Row
+  // Socials
   const socialsRow = document.getElementById("socialsRow");
   (config.socials || []).forEach((item) => {
     if (!item.url) return;
@@ -96,107 +112,139 @@
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.title = item.label || item.platform;
-    a.setAttribute("aria-label", item.label || item.platform);
     a.innerHTML = getIcon(item.platform);
     socialsRow.appendChild(a);
   });
 
-  // Render Files Section (cho khách lấy file)
-  const filesSection = document.getElementById("filesSection");
-  const filesList = document.getElementById("filesList");
-  const validFiles = (config.files || []).filter((f) => f && f.url);
-  if (validFiles.length > 0) {
-    filesSection.style.display = "block";
-    validFiles.forEach((file, idx) => {
-      const card = document.createElement("div");
-      card.className = "file-card";
-      card.style.animationDelay = `${0.05 * (idx + 1)}s`;
-
-      const iconWrap = document.createElement("div");
-      iconWrap.className = "file-icon";
-      iconWrap.innerHTML = FILE_ICON;
-
-      const info = document.createElement("div");
-      info.className = "file-info";
-
-      const title = document.createElement("div");
-      title.className = "file-title";
-      title.textContent = file.title || "Tệp tin";
-      info.appendChild(title);
-
-      if (file.badge || file.description) {
-        const meta = document.createElement("div");
-        meta.className = "file-meta";
-        if (file.badge) {
-          const badge = document.createElement("span");
-          badge.className = "file-badge";
-          badge.textContent = file.badge;
-          meta.appendChild(badge);
-        }
-        if (file.description) {
-          const desc = document.createElement("span");
-          desc.className = "file-desc";
-          desc.textContent = file.description;
-          meta.appendChild(desc);
-        }
-        info.appendChild(meta);
-      }
-
-      const btn = document.createElement("a");
-      btn.className = "file-download-btn";
-      btn.href = file.url;
-      btn.target = "_blank";
-      btn.rel = "noopener noreferrer";
-      btn.innerHTML = `${DOWNLOAD_ICON}<span>Lấy file</span>`;
-
-      card.appendChild(iconWrap);
-      card.appendChild(info);
-      card.appendChild(btn);
-      filesList.appendChild(card);
-    });
+  // Categories (hoặc fallback từ files/links cũ nếu có)
+  let categories = Array.isArray(config.categories) ? config.categories : [];
+  if (categories.length === 0) {
+    if ((config.files || []).length > 0) {
+      categories.push({
+        title: "Tài Nguyên & File Tải Về",
+        items: config.files.map((f) => ({
+          type: "file",
+          title: f.title,
+          subtitle: f.description,
+          badge: f.badge,
+          url: f.url,
+        })),
+      });
+    }
+    if ((config.links || []).length > 0) {
+      categories.push({
+        title: "Liên Kết",
+        items: config.links.map((l) => ({
+          type: "link",
+          icon: l.icon,
+          title: l.title,
+          subtitle: l.subtitle,
+          url: l.url,
+        })),
+      });
+    }
   }
 
-  // Render Links List
-  const linksList = document.getElementById("linksList");
-  (config.links || []).forEach((link, idx) => {
-    if (!link.url) return;
-    const a = document.createElement("a");
-    a.className = "link-item" + (link.highlight ? " is-highlight" : "");
-    a.href = link.url;
-    if (!link.url.startsWith("mailto:") && !link.url.startsWith("tel:")) {
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-    }
-    a.style.animationDelay = `${0.06 * (idx + 1)}s`;
+  const categoriesStack = document.getElementById("categoriesStack");
+  const sidebarTree = document.getElementById("sidebarTree");
 
-    const iconWrap = document.createElement("div");
-    iconWrap.className = "link-icon";
-    iconWrap.innerHTML = getIcon(link.icon);
+  categories.forEach((cat, catIdx) => {
+    const catId = `category-${catIdx + 1}`;
 
-    const content = document.createElement("div");
-    content.className = "link-content";
+    // Sidebar link
+    const sideLink = document.createElement("a");
+    sideLink.className = "sidebar-cat-link";
+    sideLink.href = `#${catId}`;
+    sideLink.innerHTML = `${FOLDER_ICON}<span>${cat.title || "Danh mục"}</span>`;
+    sideLink.addEventListener("click", closeSidebar);
+    sidebarTree.appendChild(sideLink);
 
-    const titleEl = document.createElement("div");
-    titleEl.className = "link-title";
-    titleEl.textContent = link.title || "Liên kết";
-    content.appendChild(titleEl);
+    // Category Card
+    const section = document.createElement("section");
+    section.className = "glass-card category-card";
+    section.id = catId;
+    section.style.animationDelay = `${0.06 * (catIdx + 1)}s`;
 
-    if (link.subtitle) {
-      const subEl = document.createElement("div");
-      subEl.className = "link-subtitle";
-      subEl.textContent = link.subtitle;
-      content.appendChild(subEl);
-    }
+    const head = document.createElement("div");
+    head.className = "category-header";
+    head.innerHTML = `<span class="category-dot"></span><h2 class="category-title"></h2>`;
+    head.querySelector(".category-title").textContent = cat.title || "Danh mục";
+    section.appendChild(head);
 
-    const arrow = document.createElement("div");
-    arrow.className = "link-arrow";
-    arrow.innerHTML = ARROW_ICON;
+    const itemsWrap = document.createElement("div");
+    itemsWrap.className = "category-items";
 
-    a.appendChild(iconWrap);
-    a.appendChild(content);
-    a.appendChild(arrow);
-    linksList.appendChild(a);
+    (cat.items || []).forEach((item) => {
+      if (!item.url) return;
+      const isFile = item.type === "file";
+      const a = document.createElement("a");
+      a.className = "row-item" + (isFile ? " is-file" : "");
+      a.href = item.url;
+      if (!item.url.startsWith("mailto:") && !item.url.startsWith("tel:")) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "row-icon";
+      iconWrap.innerHTML = isFile ? ICONS.file : getIcon(item.icon);
+
+      const content = document.createElement("div");
+      content.className = "row-content";
+
+      const titleEl = document.createElement("div");
+      titleEl.className = "row-title";
+      titleEl.textContent = item.title || "Mục mới";
+      content.appendChild(titleEl);
+
+      if (item.badge || item.subtitle) {
+        const meta = document.createElement("div");
+        meta.className = "row-meta";
+        if (item.badge) {
+          const badge = document.createElement("span");
+          badge.className = "file-badge";
+          badge.textContent = item.badge;
+          meta.appendChild(badge);
+        }
+        if (item.subtitle) {
+          const sub = document.createElement("span");
+          sub.className = "row-subtitle";
+          sub.textContent = item.subtitle;
+          meta.appendChild(sub);
+        }
+        content.appendChild(meta);
+      }
+
+      const btn = document.createElement("div");
+      btn.className = "row-action-btn";
+      btn.innerHTML = isFile
+        ? `${DOWNLOAD_ICON}<span>Lấy file</span>`
+        : `<span>Mở</span>${ARROW_ICON}`;
+
+      a.appendChild(iconWrap);
+      a.appendChild(content);
+      a.appendChild(btn);
+      itemsWrap.appendChild(a);
+    });
+
+    section.appendChild(itemsWrap);
+    categoriesStack.appendChild(section);
   });
+
+  // Sidebar Drawer
+  const drawer = document.getElementById("sidebarDrawer");
+  const backdrop = document.getElementById("sidebarBackdrop");
+  function openSidebar() {
+    drawer.classList.add("active");
+    backdrop.classList.add("active");
+  }
+  function closeSidebar() {
+    drawer.classList.remove("active");
+    backdrop.classList.remove("active");
+  }
+  document.getElementById("menuBtn").addEventListener("click", openSidebar);
+  document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
+  backdrop.addEventListener("click", closeSidebar);
 
   // Theme Toggle
   const html = document.documentElement;
@@ -204,14 +252,13 @@
   if (savedTheme === "light" || savedTheme === "dark") {
     html.setAttribute("data-theme", savedTheme);
   }
-
   document.getElementById("themeBtn").addEventListener("click", () => {
     const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
     html.setAttribute("data-theme", next);
     localStorage.setItem("bio-theme", next);
   });
 
-  // Share / Copy Link
+  // Share
   const toast = document.getElementById("toast");
   let toastTimer;
   function showToast(msg) {
