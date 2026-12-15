@@ -263,8 +263,8 @@
       head.innerHTML = `
         <input type="text" placeholder="Tên danh mục (VD: File Tải Về)" />
         <div class="action-group">
-          <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${catIdx === 0 ? "disabled" : ""}>↑</button>
-          <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${catIdx === state.categories.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${catIdx === 0 ? "disabled" : ""}>Lên ↑</button>
+          <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${catIdx === state.categories.length - 1 ? "disabled" : ""}>Xuống ↓</button>
           <button type="button" class="btn btn-danger">Xóa nhóm</button>
         </div>
       `;
@@ -310,8 +310,8 @@
           <div class="item-card-top">
             <span class="item-card-title">Mục #${itemIdx + 1}</span>
             <div class="action-group">
-              <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${itemIdx === 0 ? "disabled" : ""}>↑</button>
-              <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${itemIdx === cat.items.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${itemIdx === 0 ? "disabled" : ""}>Lên ↑</button>
+              <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${itemIdx === cat.items.length - 1 ? "disabled" : ""}>Xuống ↓</button>
               <button type="button" class="btn btn-danger">Xóa</button>
             </div>
           </div>
