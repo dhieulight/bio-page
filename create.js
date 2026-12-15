@@ -11,7 +11,6 @@
     ["telegram", "Telegram"],
     ["zalo", "Zalo"],
     ["discord", "Discord"],
-    ["github", "GitHub"],
     ["shop", "Shop / Cửa hàng"],
     ["website", "Website"],
     ["mail", "Email"],
@@ -292,13 +291,13 @@
     const repo = ghRepoInput.value.trim();
     const token = ghTokenInput.value.trim();
     if (!repo || !token) {
-      showToast("Vui lòng nhập GitHub Repo và GitHub Token!");
+      showToast("Vui lòng nhập tên kho và mã token!");
       return;
     }
 
     const btn = document.getElementById("publishGhBtn");
     btn.disabled = true;
-    btn.textContent = "Đang cập nhật lên GitHub...";
+    btn.textContent = "Đang cập nhật...";
 
     try {
       const apiUrl = `https://api.github.com/repos/${repo}/contents/config.js`;
@@ -331,12 +330,12 @@
         throw new Error(err.message || `HTTP ${putRes.status}`);
       }
 
-      showToast("Đã đăng lên GitHub! Chờ ~30s trang chủ sẽ cập nhật.");
+      showToast("Đã cập nhật trang chủ! Chờ ~30s sẽ hiển thị.");
     } catch (e) {
       showToast(`Lỗi: ${e.message}`);
     } finally {
       btn.disabled = false;
-      btn.textContent = "Lưu & Cập nhật thẳng lên Web (GitHub)";
+      btn.textContent = "Lưu & Cập nhật trang chủ";
     }
   });
 

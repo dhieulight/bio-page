@@ -100,36 +100,39 @@
 
     <!-- Cột phải -->
     <aside class="preview-column">
-      <!-- Đăng trực tiếp lên GitHub Pages -->
+      <!-- Xuất & Chia sẻ -->
       <div class="panel export-panel">
-        <h2>Đăng lên trang công khai</h2>
-
-        <div class="publish-box">
-          <label class="field">
-            <span>GitHub Repo (owner/repo)</span>
-            <input type="text" id="ghRepo" value="dhieulight/bio-page" />
-          </label>
-          <label class="field">
-            <span>GitHub Token (lưu cục bộ trên trình duyệt của bạn để bấm đăng 1 chạm)</span>
-            <input type="password" id="ghToken" placeholder="ghp_... (tùy chọn)" />
-          </label>
-          <button type="button" class="btn btn-primary" id="publishGhBtn" style="width: 100%; margin-bottom: 10px;">
-            Lưu &amp; Cập nhật thẳng lên Web (GitHub)
-          </button>
-        </div>
+        <h2>Lưu &amp; Chia sẻ cho khách</h2>
 
         <label class="field">
-          <span>Hoặc copy Link Bio chia sẻ ngay (?data=...)</span>
+          <span>Link Bio gửi khách (mở xem &amp; lấy file ngay)</span>
           <div class="copy-row">
             <input type="text" id="shareUrlInput" readonly />
-            <button type="button" class="btn btn-outline" id="copyShareUrlBtn">Sao chép</button>
+            <button type="button" class="btn btn-primary" id="copyShareUrlBtn">Sao chép</button>
           </div>
         </label>
 
         <div class="export-buttons">
-          <button type="button" class="btn btn-outline btn-sm" id="downloadConfigBtn">Tải config.js</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="copyConfigBtn">Copy code config.js</button>
+          <button type="button" class="btn btn-outline btn-sm" id="downloadConfigBtn">Tải file cấu hình</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="copyConfigBtn">Copy mã cấu hình</button>
         </div>
+
+        <details class="sync-details">
+          <summary>Đồng bộ trực tiếp lên trang chủ (tùy chọn)</summary>
+          <div class="publish-box">
+            <label class="field">
+              <span>Kho lưu trữ (owner/repo)</span>
+              <input type="text" id="ghRepo" value="dhieulight/bio-page" />
+            </label>
+            <label class="field">
+              <span>Mã Token bảo mật</span>
+              <input type="password" id="ghToken" placeholder="Nhập mã token..." />
+            </label>
+            <button type="button" class="btn btn-primary" id="publishGhBtn" style="width: 100%;">
+              Lưu &amp; Cập nhật trang chủ
+            </button>
+          </div>
+        </details>
       </div>
 
       <div class="phone-frame">
