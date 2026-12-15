@@ -317,31 +317,31 @@
           </div>
           <div class="grid-2">
             <label class="field">
-              <span>Loại</span>
+              <span>Kiểu hiển thị</span>
               <select data-k="type">
-                <option value="file">File cho khách tải</option>
-                <option value="link">Link liên kết</option>
+                <option value="file">Nổi bật (Tài nguyên / Tải về)</option>
+                <option value="link">Liên kết thường</option>
               </select>
             </label>
             <label class="field">
-              <span>Icon (nếu là Link)</span>
+              <span>Icon (nếu là Liên kết)</span>
               <select data-k="icon">${iconOpts}</select>
             </label>
             <label class="field">
               <span>Tiêu đề</span>
-              <input type="text" data-k="title" placeholder="VD: Bộ Tài Nguyên VIP" />
+              <input type="text" data-k="title" placeholder="VD: Tài nguyên / Kênh liên hệ" />
             </label>
             <label class="field">
-              <span>Nhãn / Dung lượng (tùy chọn)</span>
-              <input type="text" data-k="badge" placeholder="VD: ZIP • 15 MB" />
+              <span>Nhãn phụ (tùy chọn)</span>
+              <input type="text" data-k="badge" placeholder="VD: ZIP • 15 MB hoặc MỚI" />
             </label>
           </div>
           <label class="field">
             <span>Mô tả ngắn</span>
-            <input type="text" data-k="subtitle" placeholder="VD: Bấm Lấy file để tải về" />
+            <input type="text" data-k="subtitle" placeholder="VD: Nhấn để mở liên kết" />
           </label>
           <label class="field">
-            <span>Đường dẫn (URL file hoặc link)</span>
+            <span>Đường dẫn (URL)</span>
             <input type="url" data-k="url" placeholder="https://..." />
           </label>
         `;
@@ -384,14 +384,14 @@
       const addItemBtn = document.createElement("button");
       addItemBtn.type = "button";
       addItemBtn.className = "btn btn-outline btn-sm";
-      addItemBtn.textContent = "+ Thêm File / Link vào nhóm này";
+      addItemBtn.textContent = "+ Thêm mục vào nhóm này";
       addItemBtn.addEventListener("click", () => {
         state.categories[catIdx].items.push({
-          type: "file",
+          type: "link",
           icon: "website",
-          title: "File mới",
-          badge: "ZIP",
-          subtitle: "Nhấn Lấy file để tải xuống",
+          title: "Mục mới",
+          badge: "",
+          subtitle: "Nhấn để mở",
           url: "https://",
         });
         renderCategoriesEditor();

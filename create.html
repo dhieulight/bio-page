@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./create.css?v=5" />
+  <link rel="stylesheet" href="./create.css?v=6" />
 </head>
 <body>
   <header class="builder-header">
@@ -15,7 +15,7 @@
       <div class="brand-badge">ADMIN</div>
       <div>
         <h1>Quản Trị &amp; Tạo Trang Bio</h1>
-        <p>Tạo danh mục, gắn link file tải về và cập nhật trang công khai cho khách.</p>
+        <p>Tạo danh mục, gắn các liên kết và cập nhật trang công khai.</p>
       </div>
     </div>
     <div class="header-actions">
@@ -99,11 +99,11 @@
         <div class="items-stack" id="socialsEditor"></div>
       </div>
 
-      <!-- 4. Danh mục & File / Link -->
+      <!-- 4. Danh mục & Liên kết -->
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2>4. Danh mục &amp; File / Link</h2>
+            <h2>4. Danh mục &amp; Liên kết</h2>
             <p class="panel-sub">Mỗi danh mục hiển thị thành 1 nhóm riêng và có trong Menu trượt.</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="addCatBtn">+ Thêm danh mục</button>
@@ -119,7 +119,7 @@
         <h2>Lưu &amp; Chia sẻ cho khách</h2>
 
         <label class="field">
-          <span>Link Bio gửi khách (mở xem &amp; lấy file ngay)</span>
+          <span>Link Bio chia sẻ (mở xem ngay)</span>
           <div class="copy-row">
             <input type="text" id="shareUrlInput" readonly />
             <button type="button" class="btn btn-primary" id="copyShareUrlBtn">Sao chép</button>
@@ -161,7 +161,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=5"></script>
-  <script src="./create.js?v=5"></script>
+  <script src="./config.js?v=6"></script>
+  <script src="./create.js?v=6"></script>
 </body>
 </html>

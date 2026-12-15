@@ -240,9 +240,7 @@
 
         const btn = document.createElement("div");
         btn.className = "row-action-btn";
-        btn.innerHTML = isFile
-          ? `${DOWNLOAD_ICON}<span>Lấy file</span>`
-          : `<span>Mở</span>${ARROW_ICON}`;
+        btn.innerHTML = `<span>Mở</span>${ARROW_ICON}`;
 
         a.appendChild(iconWrap);
         a.appendChild(content);
