@@ -262,7 +262,11 @@
       head.className = "cat-box-head";
       head.innerHTML = `
         <input type="text" placeholder="Tên danh mục (VD: File Tải Về)" />
-        <button type="button" class="btn btn-danger">Xóa nhóm</button>
+        <div class="action-group">
+          <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${catIdx === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${catIdx === state.categories.length - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" class="btn btn-danger">Xóa nhóm</button>
+        </div>
       `;
       const titleInput = head.querySelector("input");
       titleInput.value = cat.title || "";
@@ -271,6 +275,18 @@
         state.categories[catIdx].title = titleInput.value;
         editingBadgeEl.textContent = `Đang chỉnh: ${getCatLabel()}`;
         syncOutputs();
+      });
+      head.querySelectorAll(".btn-move").forEach((mvBtn) => {
+        mvBtn.addEventListener("click", () => {
+          const dir = Number(mvBtn.dataset.dir);
+          const targetIdx = catIdx + dir;
+          if (targetIdx < 0 || targetIdx >= state.categories.length) return;
+          const [moved] = state.categories.splice(catIdx, 1);
+          state.categories.splice(targetIdx, 0, moved);
+          renderCategoriesEditor();
+          setActiveSection(`category-${targetIdx + 1}`, `Danh mục #${targetIdx + 1}`);
+          syncOutputs();
+        });
       });
       head.querySelector(".btn-danger").addEventListener("click", () => {
         state.categories.splice(catIdx, 1);
@@ -293,7 +309,11 @@
         card.innerHTML = `
           <div class="item-card-top">
             <span class="item-card-title">Mục #${itemIdx + 1}</span>
-            <button type="button" class="btn btn-danger">Xóa</button>
+            <div class="action-group">
+              <button type="button" class="btn btn-move" data-dir="-1" title="Đưa lên trên" ${itemIdx === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn btn-move" data-dir="1" title="Đưa xuống dưới" ${itemIdx === cat.items.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="btn btn-danger">Xóa</button>
+            </div>
           </div>
           <div class="grid-2">
             <label class="field">
@@ -325,6 +345,19 @@
             <input type="url" data-k="url" placeholder="https://..." />
           </label>
         `;
+
+        card.querySelectorAll(".btn-move").forEach((mvBtn) => {
+          mvBtn.addEventListener("click", () => {
+            const dir = Number(mvBtn.dataset.dir);
+            const targetIdx = itemIdx + dir;
+            if (targetIdx < 0 || targetIdx >= cat.items.length) return;
+            const [moved] = state.categories[catIdx].items.splice(itemIdx, 1);
+            state.categories[catIdx].items.splice(targetIdx, 0, moved);
+            renderCategoriesEditor();
+            setActiveSection(focusId, getCatLabel());
+            syncOutputs();
+          });
+        });
 
         card.querySelector(".btn-danger").addEventListener("click", () => {
           state.categories[catIdx].items.splice(itemIdx, 1);

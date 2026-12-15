@@ -328,6 +328,29 @@ select:focus {
   background: rgba(239, 68, 68, 0.22);
 }
 
+.btn-move {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.btn-move:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.25);
+}
+
+.btn-move:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .copy-row {
   display: flex;
   gap: 8px;

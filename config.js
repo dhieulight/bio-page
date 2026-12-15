@@ -31,25 +31,6 @@ window.BIO_CONFIG = {
   // Danh mục hiển thị trên trang chủ & trong Menu trượt bên phải
   categories: [
     {
-      title: "Tài Nguyên & File Tải Về",
-      items: [
-        {
-          type: "file",
-          title: "Bộ Tài Nguyên Mẫu (Demo)",
-          subtitle: "File tổng hợp tài liệu & hướng dẫn sử dụng",
-          badge: "ZIP • 12 MB",
-          url: "https://drive.google.com/",
-        },
-        {
-          type: "file",
-          title: "Hướng Dẫn Cài Đặt PDF",
-          subtitle: "Tài liệu chi tiết từng bước cho người mới",
-          badge: "PDF • 2.4 MB",
-          url: "https://drive.google.com/",
-        },
-      ],
-    },
-    {
       title: "Cộng Đồng & Kênh Liên Hệ",
       items: [
         {
@@ -72,6 +53,25 @@ window.BIO_CONFIG = {
           title: "Nhắn Tin Qua Zalo",
           subtitle: "Liên hệ công việc nhanh",
           url: "https://zalo.me/0123456789",
+        },
+      ],
+    },
+    {
+      title: "Tài Nguyên & File Tải Về",
+      items: [
+        {
+          type: "file",
+          title: "Bộ Tài Nguyên Mẫu (Demo)",
+          subtitle: "File tổng hợp tài liệu & hướng dẫn sử dụng",
+          badge: "ZIP • 12 MB",
+          url: "https://drive.google.com/",
+        },
+        {
+          type: "file",
+          title: "Hướng Dẫn Cài Đặt PDF",
+          subtitle: "Tài liệu chi tiết từng bước cho người mới",
+          badge: "PDF • 2.4 MB",
+          url: "https://drive.google.com/",
         },
       ],
     },
