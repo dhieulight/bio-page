@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Trang Bio &amp; Gắn File</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./create.css" />
+</head>
+<body>
+  <header class="builder-header">
+    <div class="header-left">
+      <div class="brand-badge">BIO</div>
+      <div>
+        <h1>Trình Tạo Trang Bio &amp; Chia Sẻ File</h1>
+        <p>Điền thông tin, gắn link tải file ở bên trái — xem trước và lấy link gửi khách ở bên phải.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" id="resetBtn">Khôi phục mặc định</button>
+      <a class="btn btn-outline" id="openPublicBtn" href="./index.html" target="_blank" rel="noopener noreferrer">Mở trang khách</a>
+    </div>
+  </header>
+
+  <main class="builder-layout">
+    <!-- Cột trái: Form nhập liệu -->
+    <section class="editor-column">
+      <!-- 1. Thông tin cá nhân -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>1. Thông tin cá nhân</h2>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span>Tên hiển thị</span>
+            <input type="text" id="pName" placeholder="VD: Minh Hiếu" />
+          </label>
+          <label class="field">
+            <span>Username / Handle</span>
+            <input type="text" id="pHandle" placeholder="VD: @minhhieu" />
+          </label>
+          <label class="field">
+            <span>Vị trí</span>
+            <input type="text" id="pLocation" placeholder="VD: Hà Nội, Việt Nam" />
+          </label>
+          <label class="field">
+            <span>Trạng thái</span>
+            <input type="text" id="pStatus" placeholder="VD: Sẵn sàng kết nối" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Link ảnh đại diện (Avatar URL)</span>
+          <input type="url" id="pAvatar" placeholder="https://... (để trống sẽ tự tạo chữ cái đầu)" />
+        </label>
+
+        <label class="field">
+          <span>Giới thiệu ngắn (Bio)</span>
+          <textarea id="pBio" rows="2" placeholder="Mô tả ngắn về bạn và tài nguyên bạn chia sẻ..."></textarea>
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="pVerified" />
+          <span>Hiển thị tích xanh xác minh</span>
+        </label>
+      </div>
+
+      <!-- 2. Danh sách File cho khách tải -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>2. File cho khách vô lấy</h2>
+            <p class="panel-sub">Gắn link Google Drive, MediaFire, GitHub, hoặc link tải trực tiếp.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="addFileBtn">+ Thêm file</button>
+        </div>
+        <div class="items-stack" id="filesEditor"></div>
+      </div>
+
+      <!-- 3. Danh sách Link -->
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>3. Danh sách Link</h2>
+            <p class="panel-sub">Facebook, TikTok, Zalo, Website, Email...</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="addLinkBtn">+ Thêm link</button>
+        </div>
+        <div class="items-stack" id="linksEditor"></div>
+      </div>
+    </section>
+
+    <!-- Cột phải: Xuất link & Xem trước -->
+    <aside class="preview-column">
+      <div class="panel export-panel">
+        <h2>Xuất &amp; Gửi cho khách</h2>
+
+        <label class="field">
+          <span>Link Bio trực tiếp (gửi link này cho khách mở xem &amp; lấy file ngay)</span>
+          <div class="copy-row">
+            <input type="text" id="shareUrlInput" readonly />
+            <button type="button" class="btn btn-primary" id="copyShareUrlBtn">Sao chép</button>
+          </div>
+        </label>
+
+        <div class="export-buttons">
+          <button type="button" class="btn btn-outline" id="downloadConfigBtn">Tải file config.js</button>
+          <button type="button" class="btn btn-ghost" id="copyConfigBtn">Copy code config.js</button>
+        </div>
+        <p class="export-hint">Mẹo: Nếu muốn link trang chủ ngắn gọn (không có <code>?data=...</code>), hãy bấm <strong>Tải file config.js</strong> rồi úp đè lên file <code>config.js</code> trên GitHub.</p>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-notch">Xem trước trực tiếp</div>
+        <iframe id="previewFrame" title="Xem trước trang Bio"></iframe>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./create.js"></script>
+</body>
+</html>

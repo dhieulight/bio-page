@@ -1,8 +1,22 @@
 (function () {
-  const config = window.BIO_CONFIG || {};
+  function decodeDataParam() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("data");
+      if (!raw) return null;
+      const base64 = raw.replace(/-/g, "+").replace(/_/g, "/");
+      const bin = atob(base64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  const config = decodeDataParam() || window.BIO_CONFIG || {};
   const profile = config.profile || {};
 
-  // Bộ icon SVG gọn nhẹ, không phụ thuộc CDN ngoài
   const ICONS = {
     facebook: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z"/></svg>`,
     tiktok: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z"/></svg>`,
@@ -19,6 +33,8 @@
   };
 
   const ARROW_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+  const FILE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>`;
+  const DOWNLOAD_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
 
   function getIcon(name) {
     return ICONS[(name || "").toLowerCase()] || ICONS.website;
@@ -57,7 +73,6 @@
     statusPill.style.display = "none";
   }
 
-  // Avatar (hỗ trợ ảnh hoặc fallback chữ cái đầu)
   const avatarBox = document.getElementById("avatarBox");
   if (profile.avatar) {
     const img = document.createElement("img");
@@ -85,6 +100,61 @@
     a.innerHTML = getIcon(item.platform);
     socialsRow.appendChild(a);
   });
+
+  // Render Files Section (cho khách lấy file)
+  const filesSection = document.getElementById("filesSection");
+  const filesList = document.getElementById("filesList");
+  const validFiles = (config.files || []).filter((f) => f && f.url);
+  if (validFiles.length > 0) {
+    filesSection.style.display = "block";
+    validFiles.forEach((file, idx) => {
+      const card = document.createElement("div");
+      card.className = "file-card";
+      card.style.animationDelay = `${0.05 * (idx + 1)}s`;
+
+      const iconWrap = document.createElement("div");
+      iconWrap.className = "file-icon";
+      iconWrap.innerHTML = FILE_ICON;
+
+      const info = document.createElement("div");
+      info.className = "file-info";
+
+      const title = document.createElement("div");
+      title.className = "file-title";
+      title.textContent = file.title || "Tệp tin";
+      info.appendChild(title);
+
+      if (file.badge || file.description) {
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        if (file.badge) {
+          const badge = document.createElement("span");
+          badge.className = "file-badge";
+          badge.textContent = file.badge;
+          meta.appendChild(badge);
+        }
+        if (file.description) {
+          const desc = document.createElement("span");
+          desc.className = "file-desc";
+          desc.textContent = file.description;
+          meta.appendChild(desc);
+        }
+        info.appendChild(meta);
+      }
+
+      const btn = document.createElement("a");
+      btn.className = "file-download-btn";
+      btn.href = file.url;
+      btn.target = "_blank";
+      btn.rel = "noopener noreferrer";
+      btn.innerHTML = `${DOWNLOAD_ICON}<span>Lấy file</span>`;
+
+      card.appendChild(iconWrap);
+      card.appendChild(info);
+      card.appendChild(btn);
+      filesList.appendChild(card);
+    });
+  }
 
   // Render Links List
   const linksList = document.getElementById("linksList");
@@ -157,9 +227,7 @@
       try {
         await navigator.share({ title: name, url });
         return;
-      } catch (_) {
-        // Fallback sang copy clipboard nếu người dùng đóng dialog share
-      }
+      } catch (_) {}
     }
     try {
       await navigator.clipboard.writeText(url);
