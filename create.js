@@ -549,7 +549,7 @@
 
   const ghRepoInput = document.getElementById("ghRepo");
   const ghTokenInput = document.getElementById("ghToken");
-  ghRepoInput.value = localStorage.getItem(GH_REPO_KEY) || "dhieulight/bio-page";
+  ghRepoInput.value = localStorage.getItem(GH_REPO_KEY) || "";
   ghTokenInput.value = localStorage.getItem(GH_TOKEN_KEY) || "";
 
   ghRepoInput.addEventListener("input", () => localStorage.setItem(GH_REPO_KEY, ghRepoInput.value.trim()));
