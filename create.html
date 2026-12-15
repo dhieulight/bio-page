@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./create.css?v=7" />
+  <link rel="stylesheet" href="./create.css?v=8" />
 </head>
 <body>
   <header class="builder-header">
@@ -45,8 +45,14 @@
           </label>
         </div>
         <label class="field">
-          <span>Link ảnh nền (để trống nếu dùng nền Aurora mặc định)</span>
-          <input type="url" id="sBgImage" placeholder="https://..." />
+          <span>Ảnh nền (dán link hoặc chọn ảnh từ máy)</span>
+          <div class="copy-row">
+            <input type="url" id="sBgImage" placeholder="https://... (để trống dùng nền Aurora)" />
+            <label class="btn btn-outline btn-sm" style="white-space: nowrap;">
+              Chọn ảnh
+              <input type="file" id="sBgFile" accept="image/*" hidden />
+            </label>
+          </div>
         </label>
         <label class="checkbox-field">
           <input type="checkbox" id="sParticles" />
@@ -73,8 +79,14 @@
             <input type="text" id="pLocation" placeholder="VD: Việt Nam" />
           </label>
           <label class="field">
-            <span>Link ảnh đại diện (Avatar URL)</span>
-            <input type="url" id="pAvatar" placeholder="https://..." />
+            <span>Ảnh đại diện (dán link hoặc chọn ảnh)</span>
+            <div class="copy-row">
+              <input type="url" id="pAvatar" placeholder="https://..." />
+              <label class="btn btn-outline btn-sm" style="white-space: nowrap;">
+                Chọn ảnh
+                <input type="file" id="pAvatarFile" accept="image/*" hidden />
+              </label>
+            </div>
           </label>
         </div>
         <label class="field">
@@ -161,7 +173,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=7"></script>
-  <script src="./create.js?v=7"></script>
+  <script src="./config.js?v=8"></script>
+  <script src="./create.js?v=8"></script>
 </body>
 </html>

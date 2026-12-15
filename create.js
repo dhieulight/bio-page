@@ -75,6 +75,26 @@
     showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
+  function readAndResizeImage(file, maxSize, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL("image/webp", 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function setActiveSection(focusId, label) {
     currentFocusId = focusId;
     currentFocusLabel = label;
@@ -180,6 +200,28 @@
     state.profile = state.profile || {};
     state.profile.verified = pVerified.checked;
     syncOutputs();
+  });
+
+  document.getElementById("pAvatarFile").addEventListener("change", (e) => {
+    readAndResizeImage(e.target.files[0], 240, (dataUrl) => {
+      state.profile = state.profile || {};
+      state.profile.avatar = dataUrl;
+      pAvatar.value = dataUrl;
+      setActiveSection("profileCard", "Ảnh đại diện");
+      syncOutputs();
+      showToast("Đã tải ảnh đại diện!");
+    });
+  });
+
+  document.getElementById("sBgFile").addEventListener("change", (e) => {
+    readAndResizeImage(e.target.files[0], 1280, (dataUrl) => {
+      state.site = state.site || {};
+      state.site.bgImage = dataUrl;
+      sBgImage.value = dataUrl;
+      setActiveSection("profileCard", "Ảnh nền");
+      syncOutputs();
+      showToast("Đã tải ảnh nền!");
+    });
   });
 
   // Socials Editor (hàng icon dưới Bio)
@@ -341,8 +383,14 @@
             </label>
           </div>
           <label class="field">
-            <span>Link ảnh / Logo riêng cho mục này (tùy chọn)</span>
-            <input type="url" data-k="image" placeholder="https://... (để trống sẽ dùng Icon ở trên)" />
+            <span>Logo / Ảnh riêng cho mục này (dán link hoặc chọn ảnh từ máy)</span>
+            <div class="copy-row">
+              <input type="url" data-k="image" placeholder="https://... (để trống sẽ dùng Icon ở trên)" />
+              <label class="btn btn-outline btn-sm" style="white-space: nowrap;">
+                Chọn ảnh
+                <input type="file" data-file="image" accept="image/*" hidden />
+              </label>
+            </div>
           </label>
           <label class="field">
             <span>Mô tả ngắn</span>
@@ -381,6 +429,16 @@
           el.addEventListener("input", () => {
             state.categories[catIdx].items[itemIdx][k] = el.value;
             syncOutputs();
+          });
+        });
+
+        card.querySelector(`[data-file="image"]`).addEventListener("change", (e) => {
+          readAndResizeImage(e.target.files[0], 160, (dataUrl) => {
+            state.categories[catIdx].items[itemIdx].image = dataUrl;
+            card.querySelector(`[data-k="image"]`).value = dataUrl;
+            setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`);
+            syncOutputs();
+            showToast("Đã gắn logo!");
           });
         });
 
