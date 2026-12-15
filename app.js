@@ -277,8 +277,19 @@
     }
   }
 
+  function getInitialConfig() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("preview") === "local") {
+      try {
+        const draft = localStorage.getItem("bio_builder_v2");
+        if (draft) return JSON.parse(draft);
+      } catch (_) {}
+    }
+    return decodeDataParam() || window.BIO_CONFIG || {};
+  }
+
   // Initial render
-  const initialConfig = decodeDataParam() || window.BIO_CONFIG || {};
+  const initialConfig = getInitialConfig();
   renderPage(initialConfig);
 
   // Instant live preview updates from create.html

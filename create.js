@@ -114,8 +114,13 @@
   function markSaved(showMsg) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const url = buildShareUrl();
-    document.getElementById("shareUrlInput").value = url;
-    document.getElementById("openPublicBtn").href = url;
+    const isTooLong = url.length > 4000;
+    document.getElementById("shareUrlInput").value = isTooLong
+      ? "Ảnh tải từ máy quá nặng cho link ?data — hãy bấm 'Tải file cấu hình' hoặc 'Đồng bộ trang chủ'!"
+      : url;
+    document.getElementById("openPublicBtn").href = isTooLong
+      ? "./index.html?preview=local"
+      : url;
 
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, "0");
