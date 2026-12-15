@@ -388,6 +388,12 @@ body {
   box-shadow: var(--shadow);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-card.editing-highlight {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), var(--shadow);
 }
 
 .profile-card {

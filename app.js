@@ -13,10 +13,6 @@
     }
   }
 
-  const config = decodeDataParam() || window.BIO_CONFIG || {};
-  const site = config.site || {};
-  const profile = config.profile || {};
-
   const ICONS = {
     facebook: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2z"/></svg>`,
     tiktok: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.75a8.18 8.18 0 0 0 4.76 1.52V6.84a4.84 4.84 0 0 1-1-.15z"/></svg>`,
@@ -47,191 +43,6 @@
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   }
 
-  // Site & Background
-  const brand = site.brand || profile.name || "MYBIO.STORE";
-  document.getElementById("brandTitle").textContent = brand;
-  if (site.status) {
-    document.getElementById("statusText").textContent = site.status;
-  } else {
-    document.getElementById("statusPill").style.display = "none";
-  }
-
-  if (site.bgImage) {
-    const bgLayer = document.getElementById("bgImageLayer");
-    bgLayer.style.backgroundImage = `url("${site.bgImage}")`;
-    bgLayer.classList.add("has-bg");
-  }
-
-  if (site.particles !== false) {
-    const layer = document.getElementById("particlesLayer");
-    for (let i = 0; i < 18; i++) {
-      const p = document.createElement("span");
-      p.className = "particle";
-      p.style.left = `${Math.random() * 100}%`;
-      p.style.animationDuration = `${6 + Math.random() * 8}s`;
-      p.style.animationDelay = `${Math.random() * 6}s`;
-      p.style.opacity = `${0.2 + Math.random() * 0.45}`;
-      layer.appendChild(p);
-    }
-  }
-
-  // Profile
-  const name = profile.name || "Trang Bio";
-  document.title = `${name} • ${brand}`;
-  document.getElementById("profileName").textContent = name;
-  document.getElementById("profileHandle").textContent = profile.handle || "";
-  document.getElementById("profileLocation").textContent = profile.location || "";
-  document.getElementById("profileBio").textContent = profile.bio || "";
-  document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${brand}`;
-
-  if (!profile.handle || !profile.location) {
-    document.getElementById("metaSep").style.display = "none";
-  }
-  if (!profile.verified) {
-    document.getElementById("verifiedBadge").style.display = "none";
-  }
-
-  const avatarBox = document.getElementById("avatarBox");
-  if (profile.avatar) {
-    const img = document.createElement("img");
-    img.src = profile.avatar;
-    img.alt = name;
-    img.onerror = () => { avatarBox.textContent = getInitials(name); };
-    avatarBox.appendChild(img);
-  } else {
-    avatarBox.textContent = getInitials(name);
-  }
-
-  // Socials
-  const socialsRow = document.getElementById("socialsRow");
-  (config.socials || []).forEach((item) => {
-    if (!item.url) return;
-    const a = document.createElement("a");
-    a.className = "social-pill";
-    a.href = item.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.title = item.label || item.platform;
-    a.innerHTML = getIcon(item.platform);
-    socialsRow.appendChild(a);
-  });
-
-  // Categories (hoặc fallback từ files/links cũ nếu có)
-  let categories = Array.isArray(config.categories) ? config.categories : [];
-  if (categories.length === 0) {
-    if ((config.files || []).length > 0) {
-      categories.push({
-        title: "Tài Nguyên & File Tải Về",
-        items: config.files.map((f) => ({
-          type: "file",
-          title: f.title,
-          subtitle: f.description,
-          badge: f.badge,
-          url: f.url,
-        })),
-      });
-    }
-    if ((config.links || []).length > 0) {
-      categories.push({
-        title: "Liên Kết",
-        items: config.links.map((l) => ({
-          type: "link",
-          icon: l.icon,
-          title: l.title,
-          subtitle: l.subtitle,
-          url: l.url,
-        })),
-      });
-    }
-  }
-
-  const categoriesStack = document.getElementById("categoriesStack");
-  const sidebarTree = document.getElementById("sidebarTree");
-
-  categories.forEach((cat, catIdx) => {
-    const catId = `category-${catIdx + 1}`;
-
-    // Sidebar link
-    const sideLink = document.createElement("a");
-    sideLink.className = "sidebar-cat-link";
-    sideLink.href = `#${catId}`;
-    sideLink.innerHTML = `${FOLDER_ICON}<span>${cat.title || "Danh mục"}</span>`;
-    sideLink.addEventListener("click", closeSidebar);
-    sidebarTree.appendChild(sideLink);
-
-    // Category Card
-    const section = document.createElement("section");
-    section.className = "glass-card category-card";
-    section.id = catId;
-    section.style.animationDelay = `${0.06 * (catIdx + 1)}s`;
-
-    const head = document.createElement("div");
-    head.className = "category-header";
-    head.innerHTML = `<span class="category-dot"></span><h2 class="category-title"></h2>`;
-    head.querySelector(".category-title").textContent = cat.title || "Danh mục";
-    section.appendChild(head);
-
-    const itemsWrap = document.createElement("div");
-    itemsWrap.className = "category-items";
-
-    (cat.items || []).forEach((item) => {
-      if (!item.url) return;
-      const isFile = item.type === "file";
-      const a = document.createElement("a");
-      a.className = "row-item" + (isFile ? " is-file" : "");
-      a.href = item.url;
-      if (!item.url.startsWith("mailto:") && !item.url.startsWith("tel:")) {
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-      }
-
-      const iconWrap = document.createElement("div");
-      iconWrap.className = "row-icon";
-      iconWrap.innerHTML = isFile ? ICONS.file : getIcon(item.icon);
-
-      const content = document.createElement("div");
-      content.className = "row-content";
-
-      const titleEl = document.createElement("div");
-      titleEl.className = "row-title";
-      titleEl.textContent = item.title || "Mục mới";
-      content.appendChild(titleEl);
-
-      if (item.badge || item.subtitle) {
-        const meta = document.createElement("div");
-        meta.className = "row-meta";
-        if (item.badge) {
-          const badge = document.createElement("span");
-          badge.className = "file-badge";
-          badge.textContent = item.badge;
-          meta.appendChild(badge);
-        }
-        if (item.subtitle) {
-          const sub = document.createElement("span");
-          sub.className = "row-subtitle";
-          sub.textContent = item.subtitle;
-          meta.appendChild(sub);
-        }
-        content.appendChild(meta);
-      }
-
-      const btn = document.createElement("div");
-      btn.className = "row-action-btn";
-      btn.innerHTML = isFile
-        ? `${DOWNLOAD_ICON}<span>Lấy file</span>`
-        : `<span>Mở</span>${ARROW_ICON}`;
-
-      a.appendChild(iconWrap);
-      a.appendChild(content);
-      a.appendChild(btn);
-      itemsWrap.appendChild(a);
-    });
-
-    section.appendChild(itemsWrap);
-    categoriesStack.appendChild(section);
-  });
-
-  // Sidebar Drawer
   const drawer = document.getElementById("sidebarDrawer");
   const backdrop = document.getElementById("sidebarBackdrop");
   function openSidebar() {
@@ -245,6 +56,227 @@
   document.getElementById("menuBtn").addEventListener("click", openSidebar);
   document.getElementById("closeSidebarBtn").addEventListener("click", closeSidebar);
   backdrop.addEventListener("click", closeSidebar);
+
+  let currentPageName = "Trang Bio";
+
+  function renderPage(config, focusId) {
+    const site = config.site || {};
+    const profile = config.profile || {};
+
+    const brand = site.brand || profile.name || "MYBIO.STORE";
+    document.getElementById("brandTitle").textContent = brand;
+    const statusPill = document.getElementById("statusPill");
+    if (site.status) {
+      statusPill.style.display = "inline-flex";
+      document.getElementById("statusText").textContent = site.status;
+    } else {
+      statusPill.style.display = "none";
+    }
+
+    const bgLayer = document.getElementById("bgImageLayer");
+    if (site.bgImage) {
+      bgLayer.style.backgroundImage = `url("${site.bgImage}")`;
+      bgLayer.classList.add("has-bg");
+    } else {
+      bgLayer.style.backgroundImage = "";
+      bgLayer.classList.remove("has-bg");
+    }
+
+    const layer = document.getElementById("particlesLayer");
+    if (site.particles !== false) {
+      if (layer.childElementCount === 0) {
+        for (let i = 0; i < 18; i++) {
+          const p = document.createElement("span");
+          p.className = "particle";
+          p.style.left = `${Math.random() * 100}%`;
+          p.style.animationDuration = `${6 + Math.random() * 8}s`;
+          p.style.animationDelay = `${Math.random() * 6}s`;
+          p.style.opacity = `${0.2 + Math.random() * 0.45}`;
+          layer.appendChild(p);
+        }
+      }
+      layer.style.display = "block";
+    } else {
+      layer.style.display = "none";
+    }
+
+    const name = profile.name || "Trang Bio";
+    currentPageName = name;
+    document.title = `${name} • ${brand}`;
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileHandle").textContent = profile.handle || "";
+    document.getElementById("profileLocation").textContent = profile.location || "";
+    document.getElementById("profileBio").textContent = profile.bio || "";
+    document.getElementById("footerText").textContent = `© ${new Date().getFullYear()} ${brand}`;
+
+    document.getElementById("metaSep").style.display =
+      profile.handle && profile.location ? "inline" : "none";
+    document.getElementById("verifiedBadge").style.display =
+      profile.verified ? "inline-flex" : "none";
+
+    const avatarBox = document.getElementById("avatarBox");
+    avatarBox.innerHTML = "";
+    if (profile.avatar) {
+      const img = document.createElement("img");
+      img.src = profile.avatar;
+      img.alt = name;
+      img.onerror = () => { avatarBox.textContent = getInitials(name); };
+      avatarBox.appendChild(img);
+    } else {
+      avatarBox.textContent = getInitials(name);
+    }
+
+    const socialsRow = document.getElementById("socialsRow");
+    socialsRow.innerHTML = "";
+    (config.socials || []).forEach((item) => {
+      if (!item.url) return;
+      const a = document.createElement("a");
+      a.className = "social-pill";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = item.label || item.platform;
+      a.innerHTML = getIcon(item.platform);
+      socialsRow.appendChild(a);
+    });
+
+    let categories = Array.isArray(config.categories) ? config.categories : [];
+    if (categories.length === 0) {
+      if ((config.files || []).length > 0) {
+        categories.push({
+          title: "Tài Nguyên & File Tải Về",
+          items: config.files.map((f) => ({
+            type: "file",
+            title: f.title,
+            subtitle: f.description,
+            badge: f.badge,
+            url: f.url,
+          })),
+        });
+      }
+      if ((config.links || []).length > 0) {
+        categories.push({
+          title: "Liên Kết",
+          items: config.links.map((l) => ({
+            type: "link",
+            icon: l.icon,
+            title: l.title,
+            subtitle: l.subtitle,
+            url: l.url,
+          })),
+        });
+      }
+    }
+
+    const categoriesStack = document.getElementById("categoriesStack");
+    const sidebarTree = document.getElementById("sidebarTree");
+    categoriesStack.innerHTML = "";
+    sidebarTree.innerHTML = "";
+
+    categories.forEach((cat, catIdx) => {
+      const catId = `category-${catIdx + 1}`;
+
+      const sideLink = document.createElement("a");
+      sideLink.className = "sidebar-cat-link";
+      sideLink.href = `#${catId}`;
+      sideLink.innerHTML = `${FOLDER_ICON}<span></span>`;
+      sideLink.querySelector("span").textContent = cat.title || "Danh mục";
+      sideLink.addEventListener("click", closeSidebar);
+      sidebarTree.appendChild(sideLink);
+
+      const section = document.createElement("section");
+      section.className = "glass-card category-card";
+      section.id = catId;
+
+      const head = document.createElement("div");
+      head.className = "category-header";
+      head.innerHTML = `<span class="category-dot"></span><h2 class="category-title"></h2>`;
+      head.querySelector(".category-title").textContent = cat.title || "Danh mục";
+      section.appendChild(head);
+
+      const itemsWrap = document.createElement("div");
+      itemsWrap.className = "category-items";
+
+      (cat.items || []).forEach((item) => {
+        if (!item.url) return;
+        const isFile = item.type === "file";
+        const a = document.createElement("a");
+        a.className = "row-item" + (isFile ? " is-file" : "");
+        a.href = item.url;
+        if (!item.url.startsWith("mailto:") && !item.url.startsWith("tel:")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+
+        const iconWrap = document.createElement("div");
+        iconWrap.className = "row-icon";
+        iconWrap.innerHTML = isFile ? ICONS.file : getIcon(item.icon);
+
+        const content = document.createElement("div");
+        content.className = "row-content";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "row-title";
+        titleEl.textContent = item.title || "Mục mới";
+        content.appendChild(titleEl);
+
+        if (item.badge || item.subtitle) {
+          const meta = document.createElement("div");
+          meta.className = "row-meta";
+          if (item.badge) {
+            const badge = document.createElement("span");
+            badge.className = "file-badge";
+            badge.textContent = item.badge;
+            meta.appendChild(badge);
+          }
+          if (item.subtitle) {
+            const sub = document.createElement("span");
+            sub.className = "row-subtitle";
+            sub.textContent = item.subtitle;
+            meta.appendChild(sub);
+          }
+          content.appendChild(meta);
+        }
+
+        const btn = document.createElement("div");
+        btn.className = "row-action-btn";
+        btn.innerHTML = isFile
+          ? `${DOWNLOAD_ICON}<span>Lấy file</span>`
+          : `<span>Mở</span>${ARROW_ICON}`;
+
+        a.appendChild(iconWrap);
+        a.appendChild(content);
+        a.appendChild(btn);
+        itemsWrap.appendChild(a);
+      });
+
+      section.appendChild(itemsWrap);
+      categoriesStack.appendChild(section);
+    });
+
+    // Highlight & scroll to section currently being edited in builder
+    document.querySelectorAll(".editing-highlight").forEach((el) => {
+      el.classList.remove("editing-highlight");
+    });
+    if (focusId) {
+      const target = document.getElementById(focusId);
+      if (target) {
+        target.classList.add("editing-highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
+  // Initial render
+  const initialConfig = decodeDataParam() || window.BIO_CONFIG || {};
+  renderPage(initialConfig);
+
+  // Instant live preview updates from create.html
+  window.addEventListener("message", (event) => {
+    if (event.data && event.data.type === "BIO_PREVIEW_UPDATE") {
+      renderPage(event.data.config || {}, event.data.focusId || null);
+    }
+  });
 
   // Theme Toggle
   const html = document.documentElement;
@@ -272,7 +304,7 @@
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: name, url });
+        await navigator.share({ title: currentPageName, url });
         return;
       } catch (_) {}
     }

@@ -38,7 +38,11 @@
   }
 
   let state = loadState();
-  let previewTimer;
+  let currentFocusId = "profileCard";
+  let currentFocusLabel = "Thông tin cá nhân";
+  const previewFrame = document.getElementById("previewFrame");
+  const saveStatusEl = document.getElementById("saveStatus");
+  const editingBadgeEl = document.getElementById("editingBadge");
 
   function toBase64Utf8(str) {
     const bytes = new TextEncoder().encode(str);
@@ -67,17 +71,51 @@
     showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
-  function syncOutputs() {
+  function setActiveSection(focusId, label) {
+    currentFocusId = focusId;
+    currentFocusLabel = label;
+    editingBadgeEl.textContent = `Đang chỉnh: ${label}`;
+    pushPreview();
+  }
+
+  function pushPreview() {
+    if (previewFrame.contentWindow) {
+      previewFrame.contentWindow.postMessage(
+        { type: "BIO_PREVIEW_UPDATE", config: state, focusId: currentFocusId },
+        "*"
+      );
+    }
+  }
+
+  function markSaved(showMsg) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const url = buildShareUrl();
     document.getElementById("shareUrlInput").value = url;
     document.getElementById("openPublicBtn").href = url;
 
-    clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => {
-      document.getElementById("previewFrame").src = url;
-    }, 240);
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    saveStatusEl.textContent = `Đã lưu lúc ${hh}:${mm}`;
+    saveStatusEl.classList.remove("is-dirty");
+    if (showMsg) showToast("Đã lưu thay đổi!");
   }
+
+  function syncOutputs() {
+    saveStatusEl.textContent = "Đang chỉnh...";
+    saveStatusEl.classList.add("is-dirty");
+    pushPreview();
+
+    clearTimeout(syncOutputs._t);
+    syncOutputs._t = setTimeout(() => markSaved(false), 500);
+  }
+
+  previewFrame.addEventListener("load", pushPreview);
+
+  document.getElementById("saveNowBtn").addEventListener("click", () => {
+    markSaved(true);
+    pushPreview();
+  });
 
   // Site & Profile inputs
   const sBrand = document.getElementById("sBrand");
@@ -109,15 +147,16 @@
   }
 
   [
-    [sBrand, "site", "brand"],
-    [sStatus, "site", "status"],
-    [sBgImage, "site", "bgImage"],
-    [pName, "profile", "name"],
-    [pHandle, "profile", "handle"],
-    [pLocation, "profile", "location"],
-    [pAvatar, "profile", "avatar"],
-    [pBio, "profile", "bio"],
-  ].forEach(([el, group, key]) => {
+    [sBrand, "site", "brand", "Thương hiệu (Navbar)"],
+    [sStatus, "site", "status", "Trạng thái"],
+    [sBgImage, "site", "bgImage", "Ảnh nền"],
+    [pName, "profile", "name", "Thông tin cá nhân"],
+    [pHandle, "profile", "handle", "Thông tin cá nhân"],
+    [pLocation, "profile", "location", "Thông tin cá nhân"],
+    [pAvatar, "profile", "avatar", "Thông tin cá nhân"],
+    [pBio, "profile", "bio", "Thông tin cá nhân"],
+  ].forEach(([el, group, key, label]) => {
+    el.addEventListener("focus", () => setActiveSection("profileCard", label));
     el.addEventListener("input", () => {
       state[group] = state[group] || {};
       state[group][key] = el.value;
@@ -126,12 +165,14 @@
   });
 
   sParticles.addEventListener("change", () => {
+    setActiveSection("profileCard", "Hiệu ứng nền");
     state.site = state.site || {};
     state.site.particles = sParticles.checked;
     syncOutputs();
   });
 
   pVerified.addEventListener("change", () => {
+    setActiveSection("profileCard", "Thông tin cá nhân");
     state.profile = state.profile || {};
     state.profile.verified = pVerified.checked;
     syncOutputs();
@@ -144,6 +185,9 @@
     state.categories = state.categories || [];
 
     state.categories.forEach((cat, catIdx) => {
+      const focusId = `category-${catIdx + 1}`;
+      const getCatLabel = () => `Danh mục #${catIdx + 1}${cat.title ? ` (${cat.title})` : ""}`;
+
       const box = document.createElement("div");
       box.className = "cat-box";
 
@@ -155,8 +199,10 @@
       `;
       const titleInput = head.querySelector("input");
       titleInput.value = cat.title || "";
+      titleInput.addEventListener("focus", () => setActiveSection(focusId, getCatLabel()));
       titleInput.addEventListener("input", () => {
         state.categories[catIdx].title = titleInput.value;
+        editingBadgeEl.textContent = `Đang chỉnh: ${getCatLabel()}`;
         syncOutputs();
       });
       head.querySelector(".btn-danger").addEventListener("click", () => {
@@ -216,12 +262,14 @@
         card.querySelector(".btn-danger").addEventListener("click", () => {
           state.categories[catIdx].items.splice(itemIdx, 1);
           renderCategoriesEditor();
+          setActiveSection(focusId, getCatLabel());
           syncOutputs();
         });
 
         ["type", "icon", "title", "badge", "subtitle", "url"].forEach((k) => {
           const el = card.querySelector(`[data-k="${k}"]`);
           el.value = item[k] || (k === "type" ? "file" : k === "icon" ? "website" : "");
+          el.addEventListener("focus", () => setActiveSection(focusId, `${getCatLabel()} • Mục #${itemIdx + 1}`));
           el.addEventListener("input", () => {
             state.categories[catIdx].items[itemIdx][k] = el.value;
             syncOutputs();
@@ -247,6 +295,7 @@
           url: "https://",
         });
         renderCategoriesEditor();
+        setActiveSection(focusId, getCatLabel());
         syncOutputs();
       });
       box.appendChild(addItemBtn);
@@ -271,6 +320,7 @@
       ],
     });
     renderCategoriesEditor();
+    setActiveSection(`category-${state.categories.length}`, "Danh mục mới");
     syncOutputs();
   });
 
@@ -278,7 +328,6 @@
     return `window.BIO_CONFIG = ${JSON.stringify(state, null, 2)};\n`;
   }
 
-  // GitHub direct publish
   const ghRepoInput = document.getElementById("ghRepo");
   const ghTokenInput = document.getElementById("ghToken");
   ghRepoInput.value = localStorage.getItem(GH_REPO_KEY) || "dhieulight/bio-page";
@@ -330,6 +379,7 @@
         throw new Error(err.message || `HTTP ${putRes.status}`);
       }
 
+      markSaved(false);
       showToast("Đã cập nhật trang chủ! Chờ ~30s sẽ hiển thị.");
     } catch (e) {
       showToast(`Lỗi: ${e.message}`);
@@ -340,6 +390,7 @@
   });
 
   document.getElementById("copyShareUrlBtn").addEventListener("click", async () => {
+    markSaved(false);
     try {
       await navigator.clipboard.writeText(document.getElementById("shareUrlInput").value);
       showToast("Đã sao chép link Bio!");
@@ -349,6 +400,7 @@
   });
 
   document.getElementById("downloadConfigBtn").addEventListener("click", () => {
+    markSaved(false);
     const blob = new Blob([generateConfigJs()], { type: "application/javascript;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -359,9 +411,10 @@
   });
 
   document.getElementById("copyConfigBtn").addEventListener("click", async () => {
+    markSaved(false);
     try {
       await navigator.clipboard.writeText(generateConfigJs());
-      showToast("Đã copy code config.js!");
+      showToast("Đã copy mã cấu hình!");
     } catch (_) {
       showToast("Không thể copy tự động.");
     }
@@ -372,11 +425,12 @@
     localStorage.removeItem(STORAGE_KEY);
     fillTopInputs();
     renderCategoriesEditor();
-    syncOutputs();
+    markSaved(false);
+    pushPreview();
     showToast("Đã khôi phục về mặc định!");
   });
 
   fillTopInputs();
   renderCategoriesEditor();
-  syncOutputs();
+  markSaved(false);
 })();

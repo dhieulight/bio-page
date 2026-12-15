@@ -19,6 +19,8 @@
       </div>
     </div>
     <div class="header-actions">
+      <span class="save-status" id="saveStatus">Đã lưu</span>
+      <button type="button" class="btn btn-primary" id="saveNowBtn">Lưu thay đổi</button>
       <button type="button" class="btn btn-ghost" id="resetBtn">Khôi phục mặc định</button>
       <a class="btn btn-outline" id="openPublicBtn" href="./index.html" target="_blank" rel="noopener noreferrer">Xem trang khách</a>
     </div>
@@ -136,8 +138,11 @@
       </div>
 
       <div class="phone-frame">
-        <div class="phone-notch">Xem trước trực tiếp</div>
-        <iframe id="previewFrame" title="Xem trước trang Bio"></iframe>
+        <div class="phone-notch">
+          <span>Xem trước trực tiếp</span>
+          <span class="editing-badge" id="editingBadge">Đang chỉnh: Thông tin chung</span>
+        </div>
+        <iframe id="previewFrame" src="./index.html" title="Xem trước trang Bio"></iframe>
       </div>
     </aside>
   </main>
